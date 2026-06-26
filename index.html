@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Numerical RK Learning Platform</title>
+  <link rel="preconnect" href="https://cdn.plot.ly" />
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('numerical-runge-kutta-theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      } catch (error) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body >
+
+<header class="site-header" id="top">
+  <div class="container navbar">
+    <a href="index.html" class="brand"><span class="brand-mark">RK</span><span>Numerical RK</span></a>
+    <button class="menu-btn" id="menuBtn" type="button">☰ Menu</button>
+    <nav class="nav-links" id="navLinks">
+      <a class="nav-link active" href="index.html">Home</a>
+      <a class="nav-link " href="euler.html">Euler Method</a>
+      <a class="nav-link " href="taylor.html">Taylor Series</a>
+      <div class="dropdown">
+        <button class="dropdown-toggle " type="button">RK2 Method ▾</button>
+        <div class="dropdown-menu">
+          <a class="" href="rk2-heun.html">Heun Method</a>
+          <a class="" href="rk2-midpoint.html">Midpoint Method</a>
+          <a class="" href="rk2-ralston.html">Ralston Method</a>
+        </div>
+      </div>
+      <a class="nav-link " href="rk4.html">RK4 Method</a>
+      <a class="nav-link " href="about.html">About</a>
+      <a class="nav-link " href="contact.html">Contact</a>
+      <button class="theme-toggle icon-toggle" id="themeBtn" type="button" title="Toggle theme" aria-label="Toggle theme">🌙</button>
+    </nav>
+  </div>
+</header>
+
+
+<main>
+  <section class="home-hero">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <h1>Numerical RK Learning Platform</h1>
+        <p class="lead">Learn Numerical Methods with interactive visualization, step-by-step calculations, dynamic graphs, and automatic solutions.</p>
+        <div class="actions">
+          <a class="btn btn-secondary" href="learn.html">Learn Theory</a>
+          <a class="btn btn-primary" href="euler.html">Start Solving</a>
+          <a class="btn btn-ghost" href="python.html">Python Implementation</a>
+        </div>
+      </div>
+      <div class="hero-graphic" aria-label="Runge-Kutta exact and approximate curve illustration">
+        <svg class="ode-svg" viewBox="0 0 720 450" role="img">
+          <defs>
+            <linearGradient id="rkArea" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#55c6b3" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#55c6b3" stop-opacity="0.02" />
+            </linearGradient>
+            <filter id="softGlow"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <rect x="34" y="44" width="650" height="360" rx="28" fill="rgba(23,37,40,.35)" stroke="rgba(85,198,179,.22)" />
+          <line x1="84" y1="356" x2="650" y2="356" stroke="#9aaaa8" stroke-width="3" />
+          <polygon points="650,356 634,348 634,364" fill="#9aaaa8" />
+          <line x1="84" y1="356" x2="84" y2="88" stroke="#9aaaa8" stroke-width="3" />
+          <polygon points="84,88 76,104 92,104" fill="#9aaaa8" />
+          <g stroke="#dce7e5" stroke-width="1.5" stroke-dasharray="6 8" opacity=".5">
+            <line x1="184" y1="96" x2="184" y2="356" />
+            <line x1="284" y1="96" x2="284" y2="356" />
+            <line x1="384" y1="96" x2="384" y2="356" />
+            <line x1="484" y1="96" x2="484" y2="356" />
+            <line x1="584" y1="96" x2="584" y2="356" />
+          </g>
+          <path d="M105,316 C160,272 204,226 265,206 C338,181 392,124 454,142 C528,163 567,233 626,187" fill="none" stroke="#55c6b3" stroke-width="7" opacity=".96" />
+          <path d="M105,356 L105,316 C160,272 204,226 265,206 C338,181 392,124 454,142 C528,163 567,233 626,187 L626,356 Z" fill="url(#rkArea)" />
+          <polyline points="105,316 184,262 284,217 384,158 484,155 584,204" fill="none" stroke="#3f96ad" stroke-width="4" />
+          <g stroke="#e24d5d" stroke-width="3" opacity=".88">
+            <line x1="184" y1="262" x2="246" y2="210" />
+            <line x1="284" y1="217" x2="346" y2="166" />
+            <line x1="384" y1="158" x2="446" y2="143" />
+            <line x1="484" y1="155" x2="546" y2="190" />
+          </g>
+          <g fill="#e24d5d" filter="url(#softGlow)">
+            <circle cx="105" cy="316" r="7" />
+            <circle cx="184" cy="262" r="7" />
+            <circle cx="284" cy="217" r="7" />
+            <circle cx="384" cy="158" r="7" />
+            <circle cx="484" cy="155" r="7" />
+            <circle cx="584" cy="204" r="7" />
+          </g>
+          <text x="246" y="92" fill="#55c6b3" font-size="24" font-weight="800">y′ = f(x, y)</text>
+          <text x="455" y="118" fill="#3f96ad" font-size="18" font-weight="800">RK step points</text>
+          <text x="590" y="386" fill="#9aaaa8" font-size="16">x</text>
+          <text x="58" y="112" fill="#9aaaa8" font-size="16">y</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-dark">
+    <div class="container">
+      <div class="section-title">
+        <h2>Core Approximation Methods</h2>
+        <div class="title-underline"></div>
+        <p>Only the required ODE topics are included: Euler, Taylor Series, RK2 variants, and RK4.</p>
+      </div>
+      <div class="grid grid-4">
+        <a class="card method-card featured" href="euler.html"><div><div class="card-icon">E</div><h3>Euler Method</h3><p>First-order approximation with exact curve, method curve, error curve, and clickable points.</p></div><div class="card-actions"><span class="btn btn-ghost btn-small">Read Theory</span><span class="btn btn-secondary btn-small">Solve Now</span></div></a>
+        <a class="card method-card" href="taylor.html"><div><div class="card-icon">T</div><h3>Taylor Series Method</h3><p>Third-order Taylor approximation with derivative terms and Euler comparison.</p></div><div class="card-actions"><span class="btn btn-ghost btn-small">Read Theory</span><span class="btn btn-secondary btn-small">Solve Now</span></div></a>
+        <a class="card method-card" href="rk2-heun.html"><div><div class="card-icon">RK2</div><h3>RK2 Method</h3><p>Heun, Midpoint, and Ralston variants are separated in the navbar dropdown.</p></div><div class="card-actions"><span class="btn btn-ghost btn-small">Read Theory</span><span class="btn btn-secondary btn-small">Solve Now</span></div></a>
+        <a class="card method-card" href="rk4.html"><div><div class="card-icon">RK4</div><h3>RK4 Method</h3><p>Fourth-order Runge-Kutta approximation with high accuracy and error comparison.</p></div><div class="card-actions"><span class="btn btn-ghost btn-small">Read Theory</span><span class="btn btn-secondary btn-small">Solve Now</span></div></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="container">
+      <div class="section-title">
+        <h2>Live graph preview</h2>
+        <div class="title-underline"></div>
+        <p>This homepage graph shows exact and numerical ODE curves for Runge-Kutta based learning.</p>
+      </div>
+      <div class="panel chart-card">
+        <h3>Exact curve vs RK approximation</h3>
+        <p class="help">Hover on graph points to see values. Full click details are available inside every method page.</p>
+        <div id="homeMiniChart" class="chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-dark" style="padding-top: 44px;">
+    <div class="container">
+      <div class="grid grid-3">
+        <div class="feature-card card"><div class="card-icon">▣</div><h3>Step-by-Step Solutions</h3><p>Each page shows slope values, numerical table, final result, exact value, absolute error, and how much better the method is than Euler.</p></div>
+        <div class="feature-card card"><div class="card-icon">◌</div><h3>Interactive Graphs</h3><p>Exact curve, method curve, and error curve are plotted dynamically using Plotly.</p></div>
+        <div class="feature-card card"><div class="card-icon">☼</div><h3>Theme Switch</h3><p>Use the sun/moon icon in the navbar to change the visual theme.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div><h3>▣ Numerical RK</h3><p>A premium educational platform for visualizing and solving Euler, Taylor, RK2 and RK4 ODE methods step-by-step.</p></div>
+      <div><h3>Methods</h3><a href="euler.html">Euler Method</a><a href="taylor.html">Taylor Series</a><a href="rk2-heun.html">RK2 Heun</a><a href="rk2-midpoint.html">RK2 Midpoint</a><a href="rk2-ralston.html">RK2 Ralston</a><a href="rk4.html">RK4 Method</a></div>
+      <div><h3>Quick Links</h3><a href="index.html">Home</a><a href="learn.html">Theory Guide</a><a href="python.html">Python Implementation</a><a href="contact.html">Contact Support</a></div>
+      <div><h3>Contact Info</h3><p>✉ azadcse14716@gmail.com</p><p>⌖ CSE Department, University of Barishal</p><div class="social-links"><a href="#" aria-label="Facebook">f</a><a href="#" aria-label="Instagram">◎</a><a href="#" aria-label="LinkedIn">in</a><a href="#" aria-label="Twitter">𝕏</a></div></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Numerical RK. All rights reserved.</span><span class="footer-dynamic">Dynamic exact • method • error • comparison graphs</span><span class="footer-founder">Founded by <strong>MD. Azad</strong> — CSE Student, University of Barishal</span></div>
+  </div>
+</footer>
+<a href="#top" class="to-top">↑</a>
+
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script src="assets/js/methods.js"></script>
+<script src="assets/js/spa.js"></script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About | Numerical RK Learning Platform</title>
+  <link rel="preconnect" href="https://cdn.plot.ly" />
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('numerical-runge-kutta-theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      } catch (error) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+
+<header class="site-header" id="top">
+  <div class="container navbar">
+    <a href="index.html" class="brand"><span class="brand-mark">RK</span><span>Numerical RK</span></a>
+    <button class="menu-btn" id="menuBtn" type="button">☰ Menu</button>
+    <nav class="nav-links" id="navLinks">
+      <a class="nav-link" href="index.html">Home</a>
+      <a class="nav-link" href="euler.html">Euler Method</a>
+      <a class="nav-link" href="taylor.html">Taylor Series</a>
+      <div class="dropdown">
+        <button class="dropdown-toggle" type="button">RK2 Method ▾</button>
+        <div class="dropdown-menu">
+          <a href="rk2-heun.html">Heun Method</a>
+          <a href="rk2-midpoint.html">Midpoint Method</a>
+          <a href="rk2-ralston.html">Ralston Method</a>
+        </div>
+      </div>
+      <a class="nav-link" href="rk4.html">RK4 Method</a>
+      <a class="nav-link active" href="about.html">About</a>
+      <a class="nav-link" href="contact.html">Contact</a>
+      <button class="theme-toggle icon-toggle" id="themeBtn" type="button" title="Toggle theme" aria-label="Toggle theme">🌙</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page-hero container about-hero">
+    <div class="badge">About the website</div>
+    <h1>Numerical RK Learning Platform</h1>
+    <p>A smart educational website for solving first-order ordinary differential equations using Euler, Taylor Series, RK2, and RK4 methods with exact curves, method curves, error curves, and method comparison.</p>
+  </section>
+
+  <section class="content-section container about-section-tight">
+    <div class="about-highlight card">
+      <div>
+        <span class="about-kicker">Educational Mission</span>
+        <h2>Make numerical ODE methods visual, simple, and demo-ready.</h2>
+        <p>This platform is designed to help students understand how approximate numerical solutions are generated step by step. Instead of only showing final answers, the website connects formulas, tables, graphs, exact solutions, and errors in one clear learning flow.</p>
+      </div>
+      <div class="mission-points">
+        <div><strong>01</strong><span>Learn the concept before calculation</span></div>
+        <div><strong>02</strong><span>Use built-in examples for quick practice</span></div>
+        <div><strong>03</strong><span>Compare old and improved methods visually</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section container about-section-tight">
+    <div class="grid grid-3">
+      <div class="card content-card about-mini-card">
+        <div class="about-icon">ƒ</div>
+        <h3>Problem Type</h3>
+        <p>The website focuses on first-order initial value problems of the form <span class="inline-formula">y′ = f(x,y), y(x₀)=y₀</span>.</p>
+      </div>
+      <div class="card content-card about-mini-card">
+        <div class="about-icon">⇢</div>
+        <h3>Step-by-Step Learning</h3>
+        <p>Each method displays iteration steps, intermediate slopes, approximate values, exact values, and absolute error in table form.</p>
+      </div>
+      <div class="card content-card about-mini-card">
+        <div class="about-icon">⌁</div>
+        <h3>Dynamic Visualization</h3>
+        <p>Interactive graphs show exact solution curves, numerical method curves, comparison curves, and error curves with clickable points.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section container about-section-tight">
+    <div class="card about-stack-card">
+      <h2>Technical Stack & Libraries</h2>
+      <p class="about-card-lead">Built with lightweight frontend technologies so the project stays fast, easy to run, and suitable for classroom demonstration without a Python server or database.</p>
+      <div class="stack-list">
+          <div class="stack-item"><div class="stack-icon js-icon">Py</div><div><h3>Pyodide Browser Runner</h3><p>Runs Python implementation examples directly in the browser for Euler, Taylor, RK2, and RK4 without a separate Python server.</p></div></div>
+        <div class="stack-item">
+          <div class="stack-icon html-icon">H</div>
+          <div><h3>HTML5, CSS3 & Responsive UI</h3><p>Page structure, dark/white theme, mobile layout, cards, navbar, forms, and modern visual styling are handled with custom frontend code.</p></div>
+        </div>
+        <div class="stack-item">
+          <div class="stack-icon js-icon">JS</div>
+          <div><h3>Vanilla JavaScript</h3><p>All numerical calculations, built-in example loading, theme switching, table generation, result summaries, and comparison logic are written in JavaScript.</p></div>
+        </div>
+        <div class="stack-item">
+          <div class="stack-icon plot-icon">⌁</div>
+          <div><h3>Plotly.js</h3><p>Plotly powers the interactive graphs, including exact solution curves, approximation curves, error curves, hover values, and point-click details.</p></div>
+        </div>
+        <div class="stack-item">
+          <div class="stack-icon mail-icon">✉</div>
+          <div><h3>FormSubmit Contact Service</h3><p>The contact form can forward support messages to the configured email address after FormSubmit email activation is completed.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section container about-section-tight">
+    <div class="card academic-card">
+      <h2>Academic Context</h2>
+      <p>Calculations on this website follow standard numerical analysis techniques for solving first-order ordinary differential equations. These methods start from a known initial value and move forward using step size <span class="inline-formula">h</span>. The website supports:</p>
+      <div class="academic-grid">
+        <div class="academic-mini blue-line">
+          <h3>1. Euler Method</h3>
+          <p>A first-order method that uses the slope at the current point. It is simple and useful for understanding the basic idea of numerical approximation.</p>
+        </div>
+        <div class="academic-mini green-line">
+          <h3>2. Taylor Series Method</h3>
+          <p>Uses higher derivative information to improve local accuracy. It helps students understand how series expansion reduces approximation error.</p>
+        </div>
+        <div class="academic-mini teal-line">
+          <h3>3. RK2 Methods</h3>
+          <p>Heun, Midpoint, and Ralston methods estimate better slopes using two-stage calculations. They usually improve accuracy over Euler.</p>
+        </div>
+        <div class="academic-mini purple-line">
+          <h3>4. RK4 Method</h3>
+          <p>A fourth-order Runge-Kutta method that combines four slope estimates. It is widely used because it gives strong accuracy with moderate computation.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section container about-section-tight">
+    <div class="grid grid-2">
+      <div class="card content-card smart-about-card">
+        <h2>How a User Should Use This Website</h2>
+        <div class="workflow-list">
+          <div><strong>1</strong><span>Select a method from the navbar: Euler, Taylor Series, RK2, or RK4.</span></div>
+          <div><strong>2</strong><span>Click one of the built-in examples or enter your own function and initial values.</span></div>
+          <div><strong>3</strong><span>Press Calculate to generate approximate values, exact values, and errors.</span></div>
+          <div><strong>4</strong><span>Click graph points to inspect the exact value, method value, and error at that point.</span></div>
+          <div><strong>5</strong><span>Compare the current method with the previous method to understand improvement.</span></div>
+        </div>
+      </div>
+      <div class="card content-card smart-about-card">
+        <h2>What Makes It Useful</h2>
+        <ul class="feature-check-list">
+          <li>Separate pages for each method instead of one crowded solver page.</li>
+          <li>Five built-in examples for every method for quick demonstration.</li>
+          <li>Exact solution, current method, previous method, and error curves.</li>
+          <li>Shows how much better a method performs compared with an older method.</li>
+          <li>Dark/white mode support with a single clean icon toggle.</li>
+          <li>Contact support form connected to a real email endpoint.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section container about-section-tight">
+    <div class="card method-map-card">
+      <div class="section-title compact-title">
+        <h2>Website Method Map</h2>
+        <p>Each method page teaches the same problem-solving flow, but with different numerical accuracy and slope estimation strategy.</p>
+        <div class="title-underline"></div>
+      </div>
+      <div class="method-map-grid">
+        <a class="method-map-item" href="euler.html"><span>Euler</span><strong>Basic one-slope method</strong></a>
+        <a class="method-map-item" href="taylor.html"><span>Taylor</span><strong>Series-based improvement</strong></a>
+        <a class="method-map-item" href="rk2-heun.html"><span>Heun</span><strong>Average of initial and predicted slopes</strong></a>
+        <a class="method-map-item" href="rk2-midpoint.html"><span>Midpoint</span><strong>Uses slope at the middle of the step</strong></a>
+        <a class="method-map-item" href="rk2-ralston.html"><span>Ralston</span><strong>Optimized two-stage RK2 weighting</strong></a>
+        <a class="method-map-item" href="rk4.html"><span>RK4</span><strong>Four-slope high-accuracy method</strong></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div><h3>▣ Numerical RK</h3><p>A premium educational platform for visualizing and solving Euler, Taylor, RK2 and RK4 ODE methods step-by-step.</p></div>
+      <div><h3>Methods</h3><a href="euler.html">Euler Method</a><a href="taylor.html">Taylor Series</a><a href="rk2-heun.html">RK2 Heun</a><a href="rk2-midpoint.html">RK2 Midpoint</a><a href="rk2-ralston.html">RK2 Ralston</a><a href="rk4.html">RK4 Method</a></div>
+      <div><h3>Quick Links</h3><a href="index.html">Home</a><a href="learn.html">Theory Guide</a><a href="python.html">Python Implementation</a><a href="contact.html">Contact Support</a></div>
+      <div><h3>Contact Info</h3><p>✉ azadcse14716@gmail.com</p><p>⌖ CSE Department, University of Barishal</p><div class="social-links"><a href="#" aria-label="Facebook">f</a><a href="#" aria-label="Instagram">◎</a><a href="#" aria-label="LinkedIn">in</a><a href="#" aria-label="Twitter">𝕏</a></div></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Numerical RK. All rights reserved.</span><span class="footer-dynamic">About • academic project • numerical methods</span><span class="footer-founder">Founded by <strong>MD. Azad</strong> — CSE Student, University of Barishal</span></div>
+  </div>
+</footer>
+<a href="#top" class="to-top">↑</a>
+
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script src="assets/js/methods.js"></script>
+<script src="assets/js/spa.js"></script>
+</body>
+</html>

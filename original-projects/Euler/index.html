@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Euler Method | Limitations & Visualization</title>
+    <script src="https://cdn.plot.ly/plotly-3.0.1.min.js" charset="utf-8"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.7.0/math.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: #0f0f23;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #e94560 0%, #533483 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .graph-container {
+            flex: 2;
+            min-width: 550px;
+            background: #1a1a2e;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .controls {
+            flex: 1;
+            min-width: 320px;
+            background: #1a1a2e;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            max-height: 750px;
+            overflow-y: auto;
+        }
+
+        .section {
+            background: #16213e;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #e94560;
+            margin-bottom: 15px;
+            border-left: 4px solid #e94560;
+            padding-left: 12px;
+        }
+
+        .example-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .example-btn {
+            background: linear-gradient(135deg, #533483 0%, #e94560 100%);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .example-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .custom-input label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #eee;
+            font-size: 13px;
+        }
+
+        .custom-input input, .custom-input select {
+            width: 100%;
+            padding: 10px;
+            background: #0f0f23;
+            border: 1px solid #533483;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 10px;
+            font-family: monospace;
+            color: white;
+        }
+
+        .param-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .param-group input {
+            flex: 1;
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        .control-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #eee;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+            background: #533483;
+        }
+
+        .value-display {
+            background: #e94560;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #533483 0%, #e94560 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        .error-box {
+            background: #1a1a2e;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 15px;
+            border-left: 4px solid #e94560;
+        }
+
+        .error-box h4 {
+            color: #e94560;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .error-box p {
+            color: #ccc;
+            font-size: 13px;
+        }
+
+        .limitation-box {
+            background: #1a1a2e;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 15px;
+            border-left: 4px solid #f39c12;
+        }
+
+        .limitation-box h4 {
+            color: #f39c12;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .limitation-item {
+            font-size: 12px;
+            padding: 8px;
+            margin: 5px 0;
+            background: #0f0f23;
+            border-radius: 6px;
+            color: #ddd;
+        }
+
+        .limitation-item strong {
+            color: #f39c12;
+        }
+
+        .formula {
+            font-family: 'Courier New', monospace;
+            background: #0f0f23;
+            color: #fbbf24;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .status {
+            font-size: 12px;
+            padding: 8px;
+            border-radius: 6px;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .status-success {
+            background: #0f3b2c;
+            color: #4ade80;
+        }
+
+        .status-error {
+            background: #3b1f2c;
+            color: #f87171;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1a2e;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #e94560;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Euler Method: Numerical Analysis</h1>
+            <p>Visualizing Accuracy, Error Accumulation & Method Limitations</p>
+        </div>
+
+        <div class="content">
+            <div class="graph-container">
+                <div id="plot" style="height: 480px;"></div>
+                <div class="formula" id="formulaDisplay">
+                    📐 dy/dx = y | Exact: y = eˣ
+                </div>
+            </div>
+
+            <div class="controls">
+                <!-- Pre-defined Examples -->
+                <div class="section">
+                    <div class="section-title">📚 Example Problems</div>
+                    <div class="example-grid">
+                        <button class="example-btn" onclick="loadExample(1)">dy/dx = y</button>
+                        <button class="example-btn" onclick="loadExample(2)">dy/dx = x + y</button>
+                        <button class="example-btn" onclick="loadExample(3)">dy/dx = 2x</button>
+                        <button class="example-btn" onclick="loadExample(4)">dy/dx = -2xy</button>
+                        <button class="example-btn" onclick="loadExample(5)">dy/dx = x·y</button>
+                        <button class="example-btn" onclick="loadExample(6)">dy/dx = cos(x)</button>
+                    </div>
+                </div>
+
+                <!-- Custom Equation Input -->
+                <div class="section">
+                    <div class="section-title">✏️ Custom Equation</div>
+                    <div class="custom-input">
+                        <label>dy/dx = f(x, y):</label>
+                        <input type="text" id="customEquation" placeholder="e.g., x*y, sin(x), x+y" value="y">
+                        
+                        <label>Exact Solution (Optional):</label>
+                        <input type="text" id="customExact" placeholder="e.g., exp(x) for dy/dx=y">
+                        
+                        <div class="param-group">
+                            <div style="flex:1">
+                                <label>x₀:</label>
+                                <input type="number" id="customX0" value="0" step="0.1">
+                            </div>
+                            <div style="flex:1">
+                                <label>y₀:</label>
+                                <input type="number" id="customY0" value="1" step="0.1">
+                            </div>
+                        </div>
+                        <div class="param-group">
+                            <div style="flex:1">
+                                <label>x max:</label>
+                                <input type="number" id="customXmax" value="2" step="0.5">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Euler Parameters -->
+                <div class="section">
+                    <div class="section-title">⚙️ Step Size Control</div>
+                    <div class="control-group">
+                        <label>Step Size (h): <span id="hValue" class="value-display">0.2</span></label>
+                        <input type="range" id="hSlider" min="0.05" max="0.5" step="0.01" value="0.2">
+                    </div>
+                </div>
+
+                <button id="runCustomBtn">▶ Run Custom Equation</button>
+
+                <!-- Limitations Section -->
+                <div class="limitation-box">
+                    <h4>⚠️ EULER METHOD LIMITATIONS</h4>
+                    <div class="limitation-item">
+                        <strong>1. Low Accuracy (O(h)):</strong> Global error proportional to step size
+                    </div>
+                    <div class="limitation-item">
+                        <strong>2. Error Accumulation:</strong> Error grows with each step (see orange line)
+                    </div>
+                    <div class="limitation-item">
+                        <strong>3. Stability Issues:</strong> For stiff equations, requires extremely small h
+                    </div>
+                    <div class="limitation-item">
+                        <strong>4. Single Slope Only:</strong> Ignores curvature/change within interval
+                    </div>
+                    <div class="limitation-item">
+                        <strong>5. Not Suitable for Long-term:</strong> Drift increases over time/distance
+                    </div>
+                </div>
+
+                <!-- Error Analysis -->
+                <div class="error-box" id="errorBox">
+                    <h4>📊 Error Analysis</h4>
+                    <p id="errorText">Loading...</p>
+                </div>
+
+                <div id="statusMsg" class="status status-success" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentProblem = {
+            f: (x, y) => y,
+            exact: (x) => Math.exp(x),
+            x0: 0, y0: 1, xMax: 2,
+            equationStr: "y",
+            exactStr: "e^x"
+        };
+
+        // Pre-defined examples
+        const examples = {
+            1: {
+                f: (x, y) => y,
+                exact: (x) => Math.exp(x),
+                x0: 0, y0: 1, xMax: 2,
+                equationStr: "y",
+                exactStr: "e^x"
+            },
+            2: {
+                f: (x, y) => x + y,
+                exact: (x) => 2 * Math.exp(x) - x - 1,
+                x0: 0, y0: 1, xMax: 2,
+                equationStr: "x + y",
+                exactStr: "2e^x - x - 1"
+            },
+            3: {
+                f: (x, y) => 2 * x,
+                exact: (x) => x * x + 1,
+                x0: 0, y0: 1, xMax: 2,
+                equationStr: "2x",
+                exactStr: "x² + 1"
+            },
+            4: {
+                f: (x, y) => -2 * x * y,
+                exact: (x) => Math.exp(-x * x),
+                x0: 0, y0: 1, xMax: 2,
+                equationStr: "-2xy",
+                exactStr: "e^{-x²}"
+            },
+            5: {
+                f: (x, y) => x * y,
+                exact: (x) => Math.exp(x * x / 2),
+                x0: 0, y0: 1, xMax: 2,
+                equationStr: "x·y",
+                exactStr: "e^{x²/2}"
+            },
+            6: {
+                f: (x, y) => Math.cos(x),
+                exact: (x) => Math.sin(x) + 1,
+                x0: 0, y0: 1, xMax: 4,
+                equationStr: "cos(x)",
+                exactStr: "sin(x) + 1"
+            }
+        };
+
+        // Parse custom equation
+        function parseEquation(equation) {
+            let processed = equation.replace(/\^/g, '**');
+            return function(x, y) {
+                try {
+                    const scope = { x: x, y: y };
+                    return math.evaluate(processed, scope);
+                } catch(e) {
+                    return 0;
+                }
+            };
+        }
+
+        function parseExact(exactStr, x0, y0) {
+            if (!exactStr || exactStr.trim() === "") return null;
+            try {
+                let processed = exactStr.replace(/\^/g, '**');
+                return function(x) {
+                    const scope = { x: x };
+                    return math.evaluate(processed, scope);
+                };
+            } catch(e) {
+                return null;
+            }
+        }
+
+        // Euler method
+        function eulerSolution(f, x0, y0, h, steps) {
+            let xValues = [x0];
+            let yValues = [y0];
+            let x = x0;
+            let y = y0;
+            
+            for (let i = 1; i <= steps; i++) {
+                y = y + h * f(x, y);
+                x = x + h;
+                xValues.push(x);
+                yValues.push(y);
+            }
+            return { xValues, yValues };
+        }
+
+        // Generate exact curve
+        function generateExactCurve(exact, x0, xEnd, points = 200) {
+            if (!exact) return { xValues: [], yValues: [] };
+            let xValues = [];
+            let yValues = [];
+            let step = (xEnd - x0) / points;
+            
+            for (let x = x0; x <= xEnd + 0.001; x += step) {
+                xValues.push(x);
+                try {
+                    yValues.push(exact(x));
+                } catch(e) {
+                    yValues.push(NaN);
+                }
+            }
+            return { xValues, yValues };
+        }
+
+        // Calculate error
+        function calculateError(eulerX, eulerY, exact) {
+            if (!exact) return null;
+            let errors = [];
+            for (let i = 0; i < eulerX.length; i++) {
+                try {
+                    let exactVal = exact(eulerX[i]);
+                    let error = Math.abs(exactVal - eulerY[i]);
+                    errors.push({
+                        x: eulerX[i],
+                        exact: exactVal,
+                        approx: eulerY[i],
+                        error: error,
+                        percentError: (error / Math.abs(exactVal)) * 100
+                    });
+                } catch(e) {
+                    errors.push({ x: eulerX[i], error: NaN });
+                }
+            }
+            return errors;
+        }
+
+        // Update visualization
+        function updateVisualization() {
+            let h = parseFloat(document.getElementById('hSlider').value);
+            document.getElementById('hValue').innerText = h;
+            
+            let steps = Math.floor((currentProblem.xMax - currentProblem.x0) / h);
+            if (steps < 1) steps = 1;
+            
+            let euler = eulerSolution(currentProblem.f, currentProblem.x0, currentProblem.y0, h, steps);
+            
+            let exactCurve = { xValues: [], yValues: [] };
+            if (currentProblem.exact) {
+                exactCurve = generateExactCurve(currentProblem.exact, currentProblem.x0, currentProblem.xMax);
+            }
+            
+            let errors = currentProblem.exact ? calculateError(euler.xValues, euler.yValues, currentProblem.exact) : null;
+            
+            // Update formula display
+            document.getElementById('formulaDisplay').innerHTML = `
+                📐 Equation: dy/dx = ${currentProblem.equationStr} &nbsp;&nbsp;|&nbsp;&nbsp;
+                Exact: y = ${currentProblem.exactStr}
+            `;
+            
+            // Update error box
+            if (errors && errors[errors.length-1] && !isNaN(errors[errors.length-1].error)) {
+                let last = errors[errors.length-1];
+                document.getElementById('errorText').innerHTML = `
+                    <strong>At x = ${last.x.toFixed(3)}:</strong><br>
+                    Exact: ${last.exact.toFixed(6)}<br>
+                    Euler: ${last.approx.toFixed(6)}<br>
+                    <strong style="color:#e94560">Error: ${last.error.toFixed(6)} (${last.percentError.toFixed(4)}%)</strong><br>
+                    <span style="font-size:11px">⬆ Error grows as x increases! ⬆</span>
+                `;
+            } else {
+                document.getElementById('errorText').innerHTML = `No exact solution provided. Showing Euler approximation only.`;
+            }
+            
+            // Create traces
+            let traces = [];
+            
+            if (exactCurve.xValues.length > 0) {
+                traces.push({
+                    x: exactCurve.xValues,
+                    y: exactCurve.yValues,
+                    mode: 'lines',
+                    name: 'Exact Solution',
+                    line: { color: '#4ade80', width: 3 },
+                    hovertemplate: 'x: %{x:.3f}<br>exact: %{y:.6f}<extra></extra>'
+                });
+            }
+            
+            traces.push({
+                x: euler.xValues,
+                y: euler.yValues,
+                mode: 'lines+markers',
+                name: `Euler (h = ${h})`,
+                line: { color: '#e94560', width: 2, dash: 'dot' },
+                marker: { color: '#e94560', size: 8 },
+                hovertemplate: 'x: %{x:.3f}<br>euler: %{y:.6f}<extra></extra>'
+            });
+            
+            if (errors) {
+                traces.push({
+                    x: errors.map(e => e.x),
+                    y: errors.map(e => e.error),
+                    mode: 'lines+markers',
+                    name: 'Error (Accumulation)',
+                    line: { color: '#f39c12', width: 2 },
+                    marker: { color: '#f39c12', size: 5 },
+                    yaxis: 'y2',
+                    hovertemplate: 'x: %{x:.3f}<br>error: %{y:.6f}<extra></extra>'
+                });
+            }
+            
+            let layout = {
+                title: { 
+                    text: `<b>Euler Method: dy/dx = ${currentProblem.equationStr}</b><br><sub>y(${currentProblem.x0}) = ${currentProblem.y0} | h = ${h}</sub>`, 
+                    font: { size: 14, color: 'white' } 
+                },
+                xaxis: { title: '<b>x</b>', gridcolor: '#2a2a4a', color: 'white' },
+                yaxis: { title: '<b>y</b>', gridcolor: '#2a2a4a', color: 'white' },
+                yaxis2: { title: '<b>Error ↑</b>', overlaying: 'y', side: 'right', showgrid: false, color: '#f39c12' },
+                legend: { x: 0.02, y: 0.98, bgcolor: 'rgba(26,26,46,0.9)', font: { color: 'white' } },
+                hovermode: 'closest',
+                plot_bgcolor: '#0f0f23',
+                paper_bgcolor: '#0f0f23',
+                grid: { color: '#2a2a4a' }
+            };
+            
+            Plotly.newPlot('plot', traces, layout, { responsive: true });
+        }
+
+        // Load example
+        function loadExample(id) {
+            const ex = examples[id];
+            if (ex) {
+                currentProblem = {
+                    f: ex.f,
+                    exact: ex.exact,
+                    x0: ex.x0,
+                    y0: ex.y0,
+                    xMax: ex.xMax,
+                    equationStr: ex.equationStr,
+                    exactStr: ex.exactStr
+                };
+                
+                document.getElementById('customEquation').value = ex.equationStr;
+                document.getElementById('customExact').value = ex.exactStr;
+                document.getElementById('customX0').value = ex.x0;
+                document.getElementById('customY0').value = ex.y0;
+                document.getElementById('customXmax').value = ex.xMax;
+                
+                updateVisualization();
+                
+                let msg = document.getElementById('statusMsg');
+                msg.textContent = `✓ Loaded: dy/dx = ${ex.equationStr}`;
+                msg.className = 'status status-success';
+                msg.style.display = 'block';
+                setTimeout(() => { msg.style.display = 'none'; }, 2000);
+            }
+        }
+
+        // Run custom equation
+        function runCustom() {
+            let eqStr = document.getElementById('customEquation').value.trim();
+            let exactStr = document.getElementById('customExact').value.trim();
+            let x0 = parseFloat(document.getElementById('customX0').value);
+            let y0 = parseFloat(document.getElementById('customY0').value);
+            let xMax = parseFloat(document.getElementById('customXmax').value);
+            
+            try {
+                let f = parseEquation(eqStr);
+                let exact = null;
+                if (exactStr) {
+                    exact = parseExact(exactStr, x0, y0);
+                }
+                
+                currentProblem = {
+                    f: f,
+                    exact: exact,
+                    x0: x0,
+                    y0: y0,
+                    xMax: xMax,
+                    equationStr: eqStr,
+                    exactStr: exactStr || "Not provided"
+                };
+                
+                updateVisualization();
+                
+                let msg = document.getElementById('statusMsg');
+                msg.textContent = `✓ Running: dy/dx = ${eqStr}`;
+                msg.className = 'status status-success';
+                msg.style.display = 'block';
+                setTimeout(() => { msg.style.display = 'none'; }, 2000);
+                
+            } catch(e) {
+                let msg = document.getElementById('statusMsg');
+                msg.textContent = `✗ Error: ${e.message}`;
+                msg.className = 'status status-error';
+                msg.style.display = 'block';
+                setTimeout(() => { msg.style.display = 'none'; }, 3000);
+            }
+        }
+
+        // Event listeners
+        document.getElementById('hSlider').addEventListener('input', updateVisualization);
+        document.getElementById('runCustomBtn').addEventListener('click', runCustom);
+        
+        // Initial load
+        loadExample(1);
+    </script>
+</body>
+</html>

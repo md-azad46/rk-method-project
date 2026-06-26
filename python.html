@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python Implementation | Numerical RK</title>
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('numerical-runge-kutta-theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      } catch (error) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+  <style>
+    .python-layout{display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);gap:24px;align-items:start}
+    .python-method-list{display:grid;grid-template-columns:1fr;gap:10px;margin-top:18px}
+    .method-pill{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:12px 16px;font-weight:800;cursor:pointer;text-align:left;transition:.2s ease}
+    .method-pill:hover,.method-pill.active{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+    .python-note{display:grid;gap:8px;margin-top:18px;padding:14px;border-radius:18px;background:var(--soft);border:1px solid var(--border);font-size:.95rem;line-height:1.6}
+    .runner-header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:18px}
+    .runner-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+    .code-editor{width:100%;min-height:520px;padding:18px;border-radius:18px;border:1px solid var(--border);background:var(--code-bg,#061314);color:var(--code-text,#e8fbf7);font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;font-size:14px;line-height:1.55;resize:vertical;outline:none;white-space:pre;tab-size:4}
+    [data-theme="light"] .code-editor{background:#0f172a;color:#e2e8f0}
+    .runner-status{margin:14px 0;padding:12px 14px;border-radius:14px;background:var(--soft);border:1px solid var(--border);font-weight:700;color:var(--muted)}
+    .output-box{min-height:240px;max-height:420px;overflow:auto;white-space:pre-wrap;padding:16px;border-radius:18px;border:1px solid var(--border);background:var(--code-bg,#061314);color:var(--code-text,#e8fbf7);font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;font-size:13px;line-height:1.5}
+    [data-theme="light"] .output-box{background:#0f172a;color:#e2e8f0}
+    .runner-results{margin-top:24px;display:none}
+    .runner-results.show{display:block}
+    .graph-card{margin-top:18px;padding:18px;border-radius:24px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow)}
+    .python-graph{width:100%;height:430px}
+    .python-error-graph{width:100%;height:340px}
+    .result-table-wrap{overflow-x:auto;margin-top:18px;border:1px solid var(--border);border-radius:18px;background:var(--card)}
+    .result-table{width:100%;border-collapse:collapse;font-size:14px;min-width:680px}
+    .result-table th,.result-table td{padding:12px 14px;border-bottom:1px solid var(--border);text-align:right}
+    .result-table th:first-child,.result-table td:first-child{text-align:left}
+    .result-table th{background:var(--soft);font-weight:900;color:var(--text)}
+    .result-table tr:last-child td{border-bottom:0}
+    @media(max-width:980px){.python-layout{grid-template-columns:1fr}.runner-header{flex-direction:column}.runner-actions{justify-content:flex-start}.python-graph{height:360px}.python-error-graph{height:300px}}
+  </style>
+</head>
+<body>
+<header class="site-header" id="top">
+  <div class="container navbar">
+    <a href="index.html" class="brand"><span class="brand-mark">RK</span><span>Numerical RK</span></a>
+    <button class="menu-btn" id="menuBtn" type="button">☰ Menu</button>
+    <nav class="nav-links" id="navLinks">
+      <a class="nav-link" href="index.html">Home</a>
+      <a class="nav-link" href="euler.html">Euler Method</a>
+      <a class="nav-link" href="taylor.html">Taylor Series</a>
+      <div class="dropdown">
+        <button class="dropdown-toggle" type="button">RK2 Method ▾</button>
+        <div class="dropdown-menu">
+          <a href="rk2-heun.html">Heun Method</a>
+          <a href="rk2-midpoint.html">Midpoint Method</a>
+          <a href="rk2-ralston.html">Ralston Method</a>
+        </div>
+      </div>
+      <a class="nav-link" href="rk4.html">RK4 Method</a>
+      <a class="nav-link" href="about.html">About</a>
+      <a class="nav-link" href="contact.html">Contact</a>
+      <button class="theme-toggle icon-toggle" id="themeBtn" type="button" title="Toggle theme" aria-label="Toggle theme">🌙</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page-hero compact-hero">
+    <div class="container">
+      <span class="badge">Python Code Lab</span>
+      <h1>Python Implementation</h1>
+      <p class="lead">Run Python implementations for Euler, Taylor Series, RK2 Heun, RK2 Midpoint, RK2 Ralston, and RK4 methods. Every run now generates numeric output and graphs.</p>
+      <div class="actions">
+        <a class="btn btn-secondary" href="learn.html">Learn Theory</a>
+        <a class="btn btn-primary" href="euler.html">Start Solving</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="container python-layout">
+      <div class="card python-info-card">
+        <h2>Choose a method</h2>
+        <p>Select a method, then click <strong>Run Code</strong>. You can also run all methods together to compare their curves and errors.</p>
+        <div class="python-method-list">
+          <button class="method-pill active" data-method="rk4" type="button">RK4 Method</button>
+          <button class="method-pill" data-method="euler" type="button">Euler Method</button>
+          <button class="method-pill" data-method="taylor" type="button">Taylor Series</button>
+          <button class="method-pill" data-method="heun" type="button">RK2 Heun</button>
+          <button class="method-pill" data-method="midpoint" type="button">RK2 Midpoint</button>
+          <button class="method-pill" data-method="ralston" type="button">RK2 Ralston</button>
+          <button class="method-pill" data-method="all" type="button">Compare All Methods</button>
+        </div>
+        <div class="python-note">
+          <strong>Important</strong>
+          <span>Python runs through Pyodide CDN, so internet is required. If you open the file locally and it does not load, run the project with VS Code Live Server.</span>
+        </div>
+      </div>
+
+      <div class="card python-editor-card">
+        <div class="runner-header">
+          <div>
+            <h2>Complete Python code</h2>
+            <p>Edit the code if needed. The runner reads the Python result and automatically draws exact, method, and error graphs.</p>
+          </div>
+          <div class="runner-actions">
+            <button class="btn btn-primary btn-small" id="runPythonBtn" type="button">Run Code</button>
+            <button class="btn btn-ghost btn-small" id="copyPythonBtn" type="button">Copy Code</button>
+            <button class="btn btn-ghost btn-small" id="resetPythonBtn" type="button">Reset</button>
+          </div>
+        </div>
+<textarea id="pythonCode" class="code-editor" spellcheck="false">from math import exp
+import json
+
+# ==========================================================
+# Numerical RK Learning Platform
+# Python implementations for first-order ODE methods
+# Methods: Euler, Taylor Series, RK2 Heun, RK2 Midpoint,
+#          RK2 Ralston, Classic RK4
+# Demo equation: y' = y - x^2 + 1, y(0)=0.5
+# Exact solution: y = (x + 1)^2 - 0.5e^x
+# ==========================================================
+
+DEMO_METHOD = "rk4"  # options: euler, taylor, heun, midpoint, ralston, rk4, all
+
+
+def f(x, y):
+    """Derivative function y' = f(x, y)."""
+    return y - x**2 + 1
+
+
+def exact_solution(x):
+    """Exact solution for error comparison."""
+    return (x + 1)**2 - 0.5 * exp(x)
+
+
+# Taylor Series Method needs higher derivatives.
+def y1(x, y):
+    return f(x, y)
+
+
+def y2(x, y):
+    # y'' = y' - 2x = y - x^2 + 1 - 2x
+    return y - x**2 - 2*x + 1
+
+
+def y3(x, y):
+    # y''' = y' - 2x - 2 = y - x^2 + 1 - 2x - 2
+    return y - x**2 - 2*x - 1
+
+
+def add_row(table, n, x, y):
+    exact = exact_solution(x)
+    table.append({
+        "n": int(n),
+        "x": round(float(x), 6),
+        "y_approx": round(float(y), 10),
+        "y_exact": round(float(exact), 10),
+        "abs_error": round(float(abs(exact - y)), 10)
+    })
+
+
+def euler_method(f, x0, y0, h, x_end):
+    x, y, n = x0, y0, 0
+    table = []
+    add_row(table, n, x, y)
+    while x < x_end - 1e-12:
+        y = y + h * f(x, y)
+        x = round(x + h, 12)
+        n += 1
+        add_row(table, n, x, y)
+    return table
+
+
+def taylor_series_method(y1, y2, y3, x0, y0, h, x_end):
+    x, y, n = x0, y0, 0
+    table = []
+    add_row(table, n, x, y)
+    while x < x_end - 1e-12:
+        y = y + h*y1(x, y) + (h**2/2)*y2(x, y) + (h**3/6)*y3(x, y)
+        x = round(x + h, 12)
+        n += 1
+        add_row(table, n, x, y)
+    return table
+
+
+def rk2_heun_method(f, x0, y0, h, x_end):
+    x, y, n = x0, y0, 0
+    table = []
+    add_row(table, n, x, y)
+    while x < x_end - 1e-12:
+        k1 = f(x, y)
+        k2 = f(x + h, y + h*k1)
+        y = y + (h/2) * (k1 + k2)
+        x = round(x + h, 12)
+        n += 1
+        add_row(table, n, x, y)
+    return table
+
+
+def rk2_midpoint_method(f, x0, y0, h, x_end):
+    x, y, n = x0, y0, 0
+    table = []
+    add_row(table, n, x, y)
+    while x < x_end - 1e-12:
+        k1 = f(x, y)
+        k2 = f(x + h/2, y + (h*k1)/2)
+        y = y + h*k2
+        x = round(x + h, 12)
+        n += 1
+        add_row(table, n, x, y)
+    return table
+
+
+def rk2_ralston_method(f, x0, y0, h, x_end):
+    x, y, n = x0, y0, 0
+    table = []
+    add_row(table, n, x, y)
+    while x < x_end - 1e-12:
+        k1 = f(x, y)
+        k2 = f(x + (2*h)/3, y + ((2*h)/3)*k1)
+        y = y + h*((1/4)*k1 + (3/4)*k2)
+        x = round(x + h, 12)
+        n += 1
+        add_row(table, n, x, y)
+    return table
+
+
+def rk4_method(f, x0, y0, h, x_end):
+    x, y, n = x0, y0, 0
+    table = []
+    add_row(table, n, x, y)
+    while x < x_end - 1e-12:
+        k1 = f(x, y)
+        k2 = f(x + h/2, y + (h*k1)/2)
+        k3 = f(x + h/2, y + (h*k2)/2)
+        k4 = f(x + h, y + h*k3)
+        y = y + (h/6)*(k1 + 2*k2 + 2*k3 + k4)
+        x = round(x + h, 12)
+        n += 1
+        add_row(table, n, x, y)
+    return table
+
+
+def solve_method(method_name, x0, y0, h, x_end):
+    method_name = method_name.lower()
+    if method_name == "euler":
+        return "Euler Method", euler_method(f, x0, y0, h, x_end)
+    if method_name == "taylor":
+        return "Taylor Series Method", taylor_series_method(y1, y2, y3, x0, y0, h, x_end)
+    if method_name == "heun":
+        return "RK2 Heun Method", rk2_heun_method(f, x0, y0, h, x_end)
+    if method_name == "midpoint":
+        return "RK2 Midpoint Method", rk2_midpoint_method(f, x0, y0, h, x_end)
+    if method_name == "ralston":
+        return "RK2 Ralston Method", rk2_ralston_method(f, x0, y0, h, x_end)
+    if method_name == "rk4":
+        return "Classic RK4 Method", rk4_method(f, x0, y0, h, x_end)
+    raise ValueError("Unknown method. Use euler, taylor, heun, midpoint, ralston, rk4, or all.")
+
+
+def summarize_table(table):
+    final = table[-1]
+    return {
+        "final_x": final["x"],
+        "final_approx": final["y_approx"],
+        "final_exact": final["y_exact"],
+        "final_error": final["abs_error"],
+        "max_error": max(row["abs_error"] for row in table)
+    }
+
+
+def print_single_result(title, table, h, x0, x_end):
+    print("=" * 78)
+    print(title)
+    print("Problem: y' = y - x^2 + 1, y(0)=0.5")
+    print("Exact:   y = (x + 1)^2 - 0.5e^x")
+    print(f"Step size h = {h}, interval [{x0}, {x_end}]")
+    print("=" * 78)
+    print(f"{'n':>3} {'x':>8} {'Approx y':>16} {'Exact y':>16} {'Abs error':>16}")
+    print("-" * 78)
+    for row in table:
+        print(f"{row['n']:>3} {row['x']:>8.3f} {row['y_approx']:>16.8f} {row['y_exact']:>16.8f} {row['abs_error']:>16.8f}")
+    summary = summarize_table(table)
+    print("-" * 78)
+    print(f"Final approximate y({x_end}) = {summary['final_approx']}")
+    print(f"Final exact y({x_end})       = {summary['final_exact']}")
+    print(f"Final absolute error         = {summary['final_error']}")
+    print(f"Maximum absolute error       = {summary['max_error']}")
+
+
+def run_demo(method_name):
+    x0, y0, h, x_end = 0.0, 0.5, 0.2, 2.0
+    methods = ["euler", "taylor", "heun", "midpoint", "ralston", "rk4"]
+    method_name = method_name.lower().strip()
+
+    if method_name == "all":
+        all_results = []
+        print("=" * 78)
+        print("All Methods Comparison")
+        print("Problem: y' = y - x^2 + 1, y(0)=0.5")
+        print("Exact:   y = (x + 1)^2 - 0.5e^x")
+        print(f"Step size h = {h}, interval [{x0}, {x_end}]")
+        print("=" * 78)
+        print(f"{'Method':<24} {'Final error':>16} {'Max error':>16}")
+        print("-" * 78)
+        for key in methods:
+            title, table = solve_method(key, x0, y0, h, x_end)
+            summary = summarize_table(table)
+            print(f"{title:<24} {summary['final_error']:>16.10f} {summary['max_error']:>16.10f}")
+            all_results.append({"key": key, "title": title, "table": table, "summary": summary})
+        return {
+            "mode": "all",
+            "title": "All Methods Comparison",
+            "problem": "y' = y - x^2 + 1, y(0)=0.5",
+            "exact": "y = (x + 1)^2 - 0.5e^x",
+            "h": h,
+            "x0": x0,
+            "x_end": x_end,
+            "methods": all_results
+        }
+
+    title, table = solve_method(method_name, x0, y0, h, x_end)
+    print_single_result(title, table, h, x0, x_end)
+    return {
+        "mode": "single",
+        "method": method_name,
+        "title": title,
+        "problem": "y' = y - x^2 + 1, y(0)=0.5",
+        "exact": "y = (x + 1)^2 - 0.5e^x",
+        "h": h,
+        "x0": x0,
+        "x_end": x_end,
+        "table": table,
+        "summary": summarize_table(table)
+    }
+
+
+RESULTS = run_demo(DEMO_METHOD)
+</textarea>
+        <div class="runner-status" id="pythonStatus">Ready. Select a method, then click Run Code.</div>
+        <pre id="pythonOutput" class="output-box">Output will appear here after running the code.</pre>
+
+        <div class="runner-results" id="runnerResults">
+          <div class="graph-card">
+            <h3 id="graphTitle">Method graph</h3>
+            <div id="pythonGraph" class="python-graph"></div>
+          </div>
+          <div class="graph-card">
+            <h3>Error graph</h3>
+            <div id="pythonErrorGraph" class="python-error-graph"></div>
+          </div>
+          <div class="result-table-wrap" id="resultTableWrap"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-dark">
+    <div class="container">
+      <div class="section-title">
+        <h2>What this page gives you</h2>
+        <div class="title-underline"></div>
+      </div>
+      <div class="grid grid-3">
+        <div class="card feature-card"><div class="card-icon">01</div><h3>Working Python</h3><p>Each numerical method is implemented as a real Python function and executed through Pyodide.</p></div>
+        <div class="card feature-card"><div class="card-icon">02</div><h3>Graph Output</h3><p>Every run shows an exact solution curve, method approximation curve, and error curve using Plotly.</p></div>
+        <div class="card feature-card"><div class="card-icon">03</div><h3>Editable Code</h3><p>You can modify the differential equation, exact solution, step size, interval, and initial value.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div><h3>▣ Numerical RK</h3><p>A premium educational platform for visualizing and solving Euler, Taylor, RK2 and RK4 ODE methods step-by-step.</p></div>
+      <div><h3>Methods</h3><a href="euler.html">Euler Method</a><a href="taylor.html">Taylor Series</a><a href="rk2-heun.html">RK2 Heun</a><a href="rk2-midpoint.html">RK2 Midpoint</a><a href="rk2-ralston.html">RK2 Ralston</a><a href="rk4.html">RK4 Method</a></div>
+      <div><h3>Quick Links</h3><a href="index.html">Home</a><a href="learn.html">Theory Guide</a><a href="python.html">Python Implementation</a><a href="contact.html">Contact Support</a></div>
+      <div><h3>Contact Info</h3><p>✉ azadcse14716@gmail.com</p><p>⌖ CSE Department, University of Barishal</p><div class="social-links"><a href="#" aria-label="Facebook">f</a><a href="#" aria-label="Instagram">◎</a><a href="#" aria-label="LinkedIn">in</a><a href="#" aria-label="Twitter">𝕏</a></div></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Numerical RK. All rights reserved.</span><span class="footer-dynamic">Python code • Pyodide runner • graphs</span><span class="footer-founder">Founded by <strong>MD. Azad</strong> — CSE Student, University of Barishal</span></div>
+  </div>
+</footer>
+<a href="#top" class="to-top">↑</a>
+
+<script src="assets/js/methods.js"></script>
+<script src="assets/js/spa.js"></script>
+</body>
+</html>

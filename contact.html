@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact | Numerical RK Learning Platform</title>
+  <link rel="preconnect" href="https://cdn.plot.ly" />
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('numerical-runge-kutta-theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      } catch (error) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body >
+
+<header class="site-header" id="top">
+  <div class="container navbar">
+    <a href="index.html" class="brand"><span class="brand-mark">RK</span><span>Numerical RK</span></a>
+    <button class="menu-btn" id="menuBtn" type="button">☰ Menu</button>
+    <nav class="nav-links" id="navLinks">
+      <a class="nav-link " href="index.html">Home</a>
+      <a class="nav-link " href="euler.html">Euler Method</a>
+      <a class="nav-link " href="taylor.html">Taylor Series</a>
+      <div class="dropdown">
+        <button class="dropdown-toggle " type="button">RK2 Method ▾</button>
+        <div class="dropdown-menu">
+          <a class="" href="rk2-heun.html">Heun Method</a>
+          <a class="" href="rk2-midpoint.html">Midpoint Method</a>
+          <a class="" href="rk2-ralston.html">Ralston Method</a>
+        </div>
+      </div>
+      <a class="nav-link " href="rk4.html">RK4 Method</a>
+      <a class="nav-link " href="about.html">About</a>
+      <a class="nav-link active" href="contact.html">Contact</a>
+      <button class="theme-toggle icon-toggle" id="themeBtn" type="button" title="Toggle theme" aria-label="Toggle theme">🌙</button>
+    </nav>
+  </div>
+</header>
+
+
+<main>
+  <section class="page-hero container">
+    <div class="badge">Contact</div>
+    <h1>Contact Support</h1>
+    <p>Use this page as a demo contact section for your project presentation.</p>
+  </section>
+  <section class="content-section container">
+    <div class="grid grid-2">
+      <div class="card content-card">
+        <h3>Project information</h3>
+        <p>Email: azadcse14716@gmail.com</p>
+        <p>Department: CSE Department, University of Barishal</p>
+        <p>Topic: Numerical ODE methods using Euler, Taylor Series, RK2, and RK4.</p>
+        <div class="contact-social">
+          <h3>Social links</h3>
+          <a href="#" aria-label="Facebook">Facebook</a>
+          <a href="#" aria-label="Instagram">Instagram</a>
+          <a href="#" aria-label="LinkedIn">LinkedIn</a>
+          <a href="#" aria-label="Twitter X">Twitter / X</a>
+        </div>
+      </div>
+      <div class="card content-card contact-form">
+        <h3>Message form</h3>
+        <p class="form-note">Submit a question or feedback. The form uses a static-site email endpoint, so it works after the support email confirms the first FormSubmit activation email.</p>
+        <form id="contactForm" action="https://formsubmit.co/ajax/azadcse14716@gmail.com" method="POST">
+          <input type="hidden" name="_subject" value="New Contact Support Message - Numerical RK Platform">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="hidden" name="_template" value="table">
+          <div class="form-group"><label for="contactName">Name</label><input id="contactName" name="name" type="text" placeholder="Your name" required></div>
+          <div class="form-group"><label for="contactEmail">Email</label><input id="contactEmail" name="email" type="email" placeholder="your@email.com" required></div>
+          <div class="form-group"><label for="contactSubject">Subject</label><input id="contactSubject" name="subject" type="text" placeholder="Message subject" required></div>
+          <div class="form-group"><label for="contactMessage">Message</label><textarea id="contactMessage" name="message" placeholder="Write your message" required></textarea></div>
+          <div id="contactStatus" class="form-status" role="status" aria-live="polite"></div>
+          <div class="actions"><button class="btn btn-primary" type="submit">Send Message</button></div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div><h3>▣ Numerical RK</h3><p>A premium educational platform for visualizing and solving Euler, Taylor, RK2 and RK4 ODE methods step-by-step.</p></div>
+      <div><h3>Methods</h3><a href="euler.html">Euler Method</a><a href="taylor.html">Taylor Series</a><a href="rk2-heun.html">RK2 Heun</a><a href="rk2-midpoint.html">RK2 Midpoint</a><a href="rk2-ralston.html">RK2 Ralston</a><a href="rk4.html">RK4 Method</a></div>
+      <div><h3>Quick Links</h3><a href="index.html">Home</a><a href="learn.html">Theory Guide</a><a href="python.html">Python Implementation</a><a href="contact.html">Contact Support</a></div>
+      <div><h3>Contact Info</h3><p>✉ azadcse14716@gmail.com</p><p>⌖ CSE Department, University of Barishal</p><div class="social-links"><a href="#" aria-label="Facebook">f</a><a href="#" aria-label="Instagram">◎</a><a href="#" aria-label="LinkedIn">in</a><a href="#" aria-label="Twitter">𝕏</a></div></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Numerical RK. All rights reserved.</span><span class="footer-dynamic">Contact • support • academic help</span><span class="footer-founder">Founded by <strong>MD. Azad</strong> — CSE Student, University of Barishal</span></div>
+  </div>
+</footer>
+<a href="#top" class="to-top">↑</a>
+
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script src="assets/js/methods.js"></script>
+<script src="assets/js/spa.js"></script>
+</body>
+</html>

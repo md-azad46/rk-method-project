@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taylor Series Method | Numerical Analysis</title>
+    <script src="https://cdn.plot.ly/plotly-3.0.1.min.js" charset="utf-8"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.7.0/math.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 25px;
+            gap: 25px;
+        }
+
+        .graph-container {
+            flex: 2;
+            min-width: 550px;
+            background: #f8f9fa;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        .controls {
+            flex: 1;
+            min-width: 320px;
+            background: #f8f9fa;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+            max-height: 850px;
+            overflow-y: auto;
+        }
+
+        .section {
+            background: white;
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .section-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #1e3c72;
+            margin-bottom: 15px;
+            border-left: 4px solid #2a5298;
+            padding-left: 12px;
+        }
+
+        .example-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+
+        .example-btn {
+            background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+            color: white;
+            border: none;
+            padding: 10px 8px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .example-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(42,82,152,0.4);
+        }
+
+        .custom-input label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #333;
+            font-size: 12px;
+        }
+
+        .custom-input input {
+            width: 100%;
+            padding: 10px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 13px;
+            margin-bottom: 12px;
+            font-family: monospace;
+        }
+
+        .custom-input input:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+
+        .param-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .param-group input {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        .control-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+            background: #2a5298;
+            height: 5px;
+            border-radius: 5px;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]:focus {
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #2a5298;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .value-display {
+            background: #2a5298;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: inline-block;
+            margin-left: 10px;
+        }
+
+        .primary-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 5px;
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .error-box, .limitation-box {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .error-box {
+            border-left: 4px solid #e74c3c;
+            background: #fff5f5;
+        }
+
+        .error-box h4 {
+            color: #e74c3c;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .error-box p {
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .limitation-box {
+            border-left: 4px solid #f39c12;
+            background: #fffaf0;
+        }
+
+        .limitation-box h4 {
+            color: #f39c12;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .limitation-item {
+            font-size: 12px;
+            padding: 8px;
+            margin: 6px 0;
+            background: #fef9e7;
+            border-radius: 8px;
+            color: #555;
+        }
+
+        .limitation-item strong {
+            color: #e67e22;
+        }
+
+        .formula {
+            font-family: 'Courier New', monospace;
+            background: #1e3c72;
+            color: #f1c40f;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .warning-message {
+            font-family: 'Courier New', monospace;
+            background: #e74c3c;
+            color: white;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .note-box {
+            background: #e8f4fd;
+            border-left: 4px solid #3498db;
+            padding: 10px;
+            margin-top: 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            color: #2c3e50;
+        }
+
+        .status {
+            font-size: 12px;
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .status-success {
+            background: #d5f5e3;
+            color: #27ae60;
+        }
+
+        .status-error {
+            background: #fadbd8;
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Taylor Series Method for Solving ODEs</h1>
+        </div>
+
+        <div class="content">
+            <div class="graph-container">
+                <div id="plot" style="height: 500px;"></div>
+                <div id="warningMessage" class="formula">
+                    📐 Taylor Series: y(x+h) = y(x) + h·y'(x) + h²/2!·y''(x) + h³/3!·y'''(x) + h⁴/4!·y''''(x) + ...
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="section">
+                    <div class="section-title">📚 Example Problems</div>
+                    <div class="example-grid">
+                        <button class="example-btn" onclick="loadExample(1)">dy/dx = y</button>
+                        <button class="example-btn" onclick="loadExample(2)">dy/dx = x + y</button>
+                        <button class="example-btn" onclick="loadExample(3)">dy/dx = 2x</button>
+                        <button class="example-btn" onclick="loadExample(4)">dy/dx = -2xy</button>
+                        <button class="example-btn" onclick="loadExample(5)">dy/dx = cos(x)</button>
+                        <button class="example-btn" onclick="loadExample(6)">dy/dx = x·y</button>
+                        <button class="example-btn" onclick="loadExample(7)">dy/dx = sin(x)</button>
+                        <button class="example-btn" onclick="loadExample(8)">dy/dx = 1 + x</button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">🎯 Taylor Series Order</div>
+                    <div class="control-group">
+                        <label>Select Order: <span id="orderValue" class="value-display">4th Order</span></label>
+                        <input type="range" id="orderSlider" min="1" max="5" step="1" value="4">
+                        <div style="display: flex; justify-content: space-between; margin-top: 10px; font-size: 11px; color: #666;">
+                            <span>1st (Euler)</span>
+                            <span>2nd</span>
+                            <span>3rd</span>
+                            <span>4th</span>
+                            <span style="color:#e74c3c;">5th</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">✏️ Custom Equation</div>
+                    <div class="custom-input">
+                        <label>dy/dx = f(x, y):</label>
+                        <input type="text" id="customEquation" placeholder="e.g., x*y, sin(x), x+y, 2*x" value="y">
+                        
+                        <label>Exact Solution (Optional):</label>
+                        <input type="text" id="customExact" placeholder="e.g., exp(x), x*x+1, sin(x)+1">
+                        
+                        <div class="param-group">
+                            <div style="flex:1">
+                                <label>x₀:</label>
+                                <input type="number" id="customX0" value="0" step="0.1">
+                            </div>
+                            <div style="flex:1">
+                                <label>y₀:</label>
+                                <input type="number" id="customY0" value="1" step="0.1">
+                            </div>
+                        </div>
+                        <div class="param-group">
+                            <div style="flex:1">
+                                <label>x max:</label>
+                                <input type="number" id="customXmax" value="2" step="0.5">
+                            </div>
+                            <div style="flex:1">
+                                <label>Step Size (h):</label>
+                                <input type="number" id="customH" value="0.1" step="0.05">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="note-box">
+                        💡 Note: For 5th order, derivatives are approximated numerically.
+                    </div>
+                </div>
+
+                <button class="primary-btn" id="runCustomBtn">▶ Run Custom Equation</button>
+
+                <div class="limitation-box">
+                    <h4>⚠️ TAYLOR SERIES METHOD - LIMITATIONS</h4>
+                    <div class="limitation-item"><strong>1.</strong> Higher derivatives required (y', y'', y''', y'''', y''''')</div>
+                    <div class="limitation-item"><strong>2.</strong> Extremely complex for real problems</div>
+                    <div class="limitation-item"><strong>3.</strong> Cannot work with black-box functions</div>
+                    <div class="limitation-item"><strong>4.</strong> Not practical for complex ODEs</div>
+                    <div class="limitation-item"><strong>5.</strong> High computational cost</div>
+                    <div class="limitation-item"><strong>6.</strong> Diminishing returns beyond 4th order</div>
+                    <div class="limitation-item"><strong>7.</strong> Round-off error accumulation</div>
+                </div>
+
+                <div class="error-box" id="errorBox">
+                    <h4>📊 Error Analysis</h4>
+                    <p id="errorText">Click on an example or run custom equation</p>
+                </div>
+
+                <div id="statusMsg" class="status status-success" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentProblem = {
+            f: (x, y) => y,
+            exact: (x) => Math.exp(x),
+            x0: 0, y0: 1, xMax: 2, h: 0.1,
+            eq: "y",
+            ex: "e^x"
+        };
+
+        const examples = {
+            1: { f: (x,y) => y, exact: (x) => Math.exp(x), x0:0, y0:1, xMax:2, eq:"y", ex:"e^x" },
+            2: { f: (x,y) => x + y, exact: (x) => 2*Math.exp(x) - x - 1, x0:0, y0:1, xMax:2, eq:"x + y", ex:"2e^x - x - 1" },
+            3: { f: (x,y) => 2*x, exact: (x) => x*x + 1, x0:0, y0:1, xMax:2, eq:"2x", ex:"x² + 1" },
+            4: { f: (x,y) => -2*x*y, exact: (x) => Math.exp(-x*x), x0:0, y0:1, xMax:2, eq:"-2xy", ex:"e^{-x²}" },
+            5: { f: (x,y) => Math.cos(x), exact: (x) => Math.sin(x) + 1, x0:0, y0:1, xMax:4, eq:"cos(x)", ex:"sin(x) + 1" },
+            6: { f: (x,y) => x*y, exact: (x) => Math.exp(x*x/2), x0:0, y0:1, xMax:2, eq:"x·y", ex:"e^{x²/2}" },
+            7: { f: (x,y) => Math.sin(x), exact: (x) => -Math.cos(x) + 2, x0:0, y0:1, xMax:4, eq:"sin(x)", ex:"-cos(x) + 2" },
+            8: { f: (x,y) => 1 + x, exact: (x) => x + x*x/2 + 1, x0:0, y0:1, xMax:2, eq:"1 + x", ex:"x + x²/2 + 1" }
+        };
+
+        function taylorSolution(f, x0, y0, h, steps, order) {
+            let xVals = [x0];
+            let yVals = [y0];
+            let x = x0;
+            let y = y0;
+            let eps = 0.001;
+            
+            for (let step = 1; step <= steps; step++) {
+                let y1 = f(x, y);
+                let y2 = 0, y3 = 0, y4 = 0, y5 = 0;
+                
+                if (order >= 2) {
+                    y2 = (f(x + eps, y + eps * y1) - f(x, y)) / eps;
+                }
+                if (order >= 3) {
+                    let f0 = f(x, y);
+                    let f1 = f(x + eps, y + eps * y1);
+                    let f2 = f(x + 2*eps, y + 2*eps * y2);
+                    y3 = (f2 - 2*f1 + f0) / (eps * eps);
+                }
+                if (order >= 4) {
+                    let f0 = f(x, y);
+                    let f1 = f(x + eps, y + eps * y1);
+                    let f2 = f(x + 2*eps, y + 2*eps * y2);
+                    let f3 = f(x + 3*eps, y + 3*eps * y3);
+                    y4 = (f3 - 3*f2 + 3*f1 - f0) / (eps * eps * eps);
+                }
+                if (order >= 5) {
+                    let f0 = f(x, y);
+                    let f1 = f(x + eps, y + eps * y1);
+                    let f2 = f(x + 2*eps, y + 2*eps * y2);
+                    let f3 = f(x + 3*eps, y + 3*eps * y3);
+                    let f4 = f(x + 4*eps, y + 4*eps * y4);
+                    y5 = (f4 - 4*f3 + 6*f2 - 4*f1 + f0) / (eps * eps * eps * eps);
+                }
+                
+                let inc = h * y1;
+                if (order >= 2) inc += (h * h / 2) * y2;
+                if (order >= 3) inc += (h * h * h / 6) * y3;
+                if (order >= 4) inc += (h * h * h * h / 24) * y4;
+                if (order >= 5) inc += (h * h * h * h * h / 120) * y5;
+                
+                y = y + inc;
+                x = x + h;
+                xVals.push(x);
+                yVals.push(y);
+            }
+            return { xVals, yVals };
+        }
+
+        function generateExactCurve(exact, x0, xEnd) {
+            let xVals = [];
+            let yVals = [];
+            let step = (xEnd - x0) / 300;
+            
+            for (let x = x0; x <= xEnd + 0.001; x += step) {
+                xVals.push(x);
+                try {
+                    yVals.push(exact(x));
+                } catch(e) {
+                    yVals.push(NaN);
+                }
+            }
+            return { xVals, yVals };
+        }
+
+        function updateVisualization() {
+            let order = parseInt(document.getElementById('orderSlider').value);
+            let orderNames = ['1st (Euler)', '2nd', '3rd', '4th', '5th'];
+            let orderColors = ['#e74c3c', '#3498db', '#2ecc71', '#9b59b6', '#e67e22'];
+            
+            document.getElementById('orderValue').innerHTML = orderNames[order-1];
+            
+            // Update warning message
+            let warningDiv = document.getElementById('warningMessage');
+            if (order === 5) {
+                warningDiv.innerHTML = `⚠️⚠️⚠️ WARNING: 5th ORDER TAYLOR ⚠️⚠️⚠️<br>5th Order requires 5 derivatives (y', y'', y''', y'''', y''''') - Highly Impractical!`;
+                warningDiv.className = 'warning-message';
+            } else {
+                warningDiv.innerHTML = `📐 Taylor Series: y(x+h) = y(x) + h·y'(x) + h²/2!·y''(x) + h³/3!·y'''(x) + h⁴/4!·y''''(x) + ...`;
+                warningDiv.className = 'formula';
+            }
+            
+            let h = currentProblem.h;
+            let steps = Math.floor((currentProblem.xMax - currentProblem.x0) / h);
+            if (steps < 1) steps = 1;
+            
+            let taylor = taylorSolution(currentProblem.f, currentProblem.x0, currentProblem.y0, h, steps, order);
+            let exactCurve = generateExactCurve(currentProblem.exact, currentProblem.x0, currentProblem.xMax);
+            
+            let errors = [];
+            for (let i = 0; i < taylor.xVals.length; i++) {
+                try {
+                    let exactVal = currentProblem.exact(taylor.xVals[i]);
+                    let error = Math.abs(exactVal - taylor.yVals[i]);
+                    let percentError = (error / Math.abs(exactVal)) * 100;
+                    errors.push({
+                        x: taylor.xVals[i],
+                        exact: exactVal,
+                        approx: taylor.yVals[i],
+                        error: error,
+                        percentError: percentError
+                    });
+                } catch(e) {
+                    errors.push({ x: taylor.xVals[i], error: NaN });
+                }
+            }
+            
+            let lastError = errors[errors.length - 1];
+            if (lastError && !isNaN(lastError.error)) {
+                document.getElementById('errorText').innerHTML = `
+                    <strong>At x = ${lastError.x.toFixed(3)}:</strong><br>
+                    <span style="color:#27ae60;">✓ Exact: ${lastError.exact.toFixed(6)}</span><br>
+                    <span style="color:#2a5298;">◆ Taylor (${orderNames[order-1]}): ${lastError.approx.toFixed(6)}</span><br>
+                    <span style="color:#e74c3c;">⚠ Error: ${lastError.error.toFixed(6)} (${lastError.percentError.toFixed(4)}%)</span>
+                `;
+            } else {
+                document.getElementById('errorText').innerHTML = `No exact solution provided. Showing Taylor approximation only.`;
+            }
+            
+            let traces = [
+                {
+                    x: exactCurve.xVals,
+                    y: exactCurve.yVals,
+                    mode: 'lines',
+                    name: '✓ Exact Solution',
+                    line: { color: '#27ae60', width: 3 },
+                    hovertemplate: 'x: %{x:.3f}<br>Exact: %{y:.6f}<extra></extra>'
+                },
+                {
+                    x: taylor.xVals,
+                    y: taylor.yVals,
+                    mode: 'lines+markers',
+                    name: `Taylor ${orderNames[order-1]} (h=${h})`,
+                    line: { color: orderColors[order-1], width: 2.5 },
+                    marker: { color: orderColors[order-1], size: 6 },
+                    hovertemplate: 'x: %{x:.3f}<br>Taylor: %{y:.6f}<extra></extra>'
+                },
+                {
+                    x: errors.map(e => e.x),
+                    y: errors.map(e => e.error),
+                    mode: 'lines+markers',
+                    name: '📈 Absolute Error',
+                    line: { color: '#f39c12', width: 2.5 },
+                    marker: { color: '#f39c12', size: 5 },
+                    yaxis: 'y2',
+                    hovertemplate: 'x: %{x:.3f}<br>Error: %{y:.6f}<extra></extra>'
+                }
+            ];
+            
+            let layout = {
+                title: {
+                    text: `<b>Taylor Series: dy/dx = ${currentProblem.eq}</b><br><sub>y(${currentProblem.x0}) = ${currentProblem.y0} | ${orderNames[order-1]} Order | h = ${h}</sub>`,
+                    font: { size: 14, color: '#1e3c72' }
+                },
+                xaxis: { title: '<b>x</b>', gridcolor: '#e0e0e0', color: '#333' },
+                yaxis: { title: '<b>y (Solution)</b>', gridcolor: '#e0e0e0', color: '#27ae60' },
+                yaxis2: { title: '<b>📈 Error</b>', overlaying: 'y', side: 'right', showgrid: false, color: '#f39c12', tickformat: '.2e' },
+                legend: { x: 0.02, y: 0.98, bgcolor: 'rgba(255,255,255,0.95)', bordercolor: '#ddd', borderwidth: 1, font: { size: 11 } },
+                hovermode: 'closest',
+                plot_bgcolor: '#ffffff',
+                paper_bgcolor: '#f8f9fa',
+                margin: { l: 65, r: 85, t: 70, b: 50 }
+            };
+            
+            Plotly.newPlot('plot', traces, layout, { responsive: true });
+        }
+
+        function loadExample(id) {
+            let ex = examples[id];
+            if (ex) {
+                currentProblem = {
+                    f: ex.f,
+                    exact: ex.exact,
+                    x0: ex.x0,
+                    y0: ex.y0,
+                    xMax: ex.xMax,
+                    h: 0.1,
+                    eq: ex.eq,
+                    ex: ex.ex
+                };
+                
+                document.getElementById('customEquation').value = ex.eq;
+                document.getElementById('customExact').value = ex.ex;
+                document.getElementById('customX0').value = ex.x0;
+                document.getElementById('customY0').value = ex.y0;
+                document.getElementById('customXmax').value = ex.xMax;
+                document.getElementById('customH').value = 0.1;
+                
+                updateVisualization();
+                
+                let msg = document.getElementById('statusMsg');
+                msg.innerHTML = `✓ Loaded: dy/dx = ${ex.eq}`;
+                msg.className = 'status status-success';
+                msg.style.display = 'block';
+                setTimeout(() => { msg.style.display = 'none'; }, 2000);
+            }
+        }
+
+        function parseEquation(eq) {
+            let processed = eq.replace(/\^/g, '**');
+            return function(x, y) {
+                try {
+                    let scope = { x: x, y: y };
+                    return math.evaluate(processed, scope);
+                } catch(e) { return 0; }
+            };
+        }
+
+        function parseExact(eq) {
+            if (!eq || eq.trim() === "") return null;
+            try {
+                let processed = eq.replace(/\^/g, '**');
+                return function(x) {
+                    let scope = { x: x };
+                    return math.evaluate(processed, scope);
+                };
+            } catch(e) { return null; }
+        }
+
+        function runCustom() {
+            let eqStr = document.getElementById('customEquation').value.trim();
+            let exStr = document.getElementById('customExact').value.trim();
+            let x0 = parseFloat(document.getElementById('customX0').value);
+            let y0 = parseFloat(document.getElementById('customY0').value);
+            let xMax = parseFloat(document.getElementById('customXmax').value);
+            let h = parseFloat(document.getElementById('customH').value);
+            
+            try {
+                let f = parseEquation(eqStr);
+                let exact = parseExact(exStr);
+                if (!exact) exact = (x) => 0;
+                
+                currentProblem = {
+                    f: f,
+                    exact: exact,
+                    x0: x0,
+                    y0: y0,
+                    xMax: xMax,
+                    h: h,
+                    eq: eqStr,
+                    ex: exStr || "Not provided"
+                };
+                
+                updateVisualization();
+                
+                let msg = document.getElementById('statusMsg');
+                msg.innerHTML = `✓ Running: dy/dx = ${eqStr}`;
+                msg.className = 'status status-success';
+                msg.style.display = 'block';
+                setTimeout(() => { msg.style.display = 'none'; }, 2000);
+            } catch(e) {
+                let msg = document.getElementById('statusMsg');
+                msg.innerHTML = `✗ Error: ${e.message}`;
+                msg.className = 'status status-error';
+                msg.style.display = 'block';
+                setTimeout(() => { msg.style.display = 'none'; }, 3000);
+            }
+        }
+
+        document.getElementById('orderSlider').addEventListener('input', updateVisualization);
+        document.getElementById('runCustomBtn').addEventListener('click', runCustom);
+        document.getElementById('customH').addEventListener('change', () => {
+            currentProblem.h = parseFloat(document.getElementById('customH').value);
+            updateVisualization();
+        });
+        
+        loadExample(1);
+    </script>
+</body>
+</html>

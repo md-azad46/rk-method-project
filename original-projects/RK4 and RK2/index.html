@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Runge-Kutta Method Visualizer | Numerical Analysis Project</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+
+<header>
+    <h1>🎯 Runge-Kutta Method Visualizer</h1>
+</header>
+
+<!-- Navigation Pages -->
+<nav class="page-nav">
+    <button class="nav-btn active" onclick="showPage('interactive')">📊 Interactive</button>
+    <button class="nav-btn" onclick="showPage('advantages')">✅ Advantages</button>
+    <button class="nav-btn" onclick="showPage('usecases')">💡 Use Cases</button>
+    <button class="nav-btn" onclick="showPage('limitations')">⚠️ Limitations</button>
+    <button class="nav-btn" onclick="showPage('why')">⭐ Why Runge-Kutta?</button>
+</nav>
+
+<!-- ==================== INTERACTIVE PAGE ==================== -->
+<div id="interactivePage" class="page-content active">
+    <div class="dashboard">
+        <div class="sidebar">
+    <h3>📚 RK4-BEST EXAMPLES</h3>
+    <div id="exampleList"></div>
+
+    <!-- Custom Section -->
+    <div style="background:#0f172a; border-radius:18px; padding:20px; border:1px solid #334155; margin-top:18px;">
+        <h4 style="color:#facc15; font-size:0.9rem; margin-bottom:14px;">✏️ Custom ODE</h4>
+        
+        <label style="font-size:0.7rem; color:#94a3b8; display:block; margin-bottom:4px;">dy/dx = f(x, y):</label>
+        <input type="text" id="customF" value="x+y" style="width:100%; padding:10px 12px; background:#0f172a; border:1px solid #334155; border-radius:12px; color:#f1f5f9; font-family:monospace; font-size:0.8rem; margin-bottom:12px;">
+        
+        <label style="font-size:0.7rem; color:#94a3b8; display:block; margin-bottom:4px;">Exact Solution (optional):</label>
+        <input type="text" id="customExact" value="2*Math.exp(x)-x-1" placeholder="2*Math.exp(x)-x-1" style="width:100%; padding:10px 12px; background:#0f172a; border:1px solid #334155; border-radius:12px; color:#f1f5f9; font-family:monospace; font-size:0.8rem; margin-bottom:12px;">
+        
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div>
+                <label style="font-size:0.65rem; color:#94a3b8; display:block;">x₀</label>
+                <input type="number" id="cx0" value="0" style="width:100%; padding:8px 10px; background:#0f172a; border:1px solid #334155; border-radius:10px; color:#f1f5f9;">
+            </div>
+            <div>
+                <label style="font-size:0.65rem; color:#94a3b8; display:block;">y₀</label>
+                <input type="number" id="cy0" value="1" style="width:100%; padding:8px 10px; background:#0f172a; border:1px solid #334155; border-radius:10px; color:#f1f5f9;">
+            </div>
+            <div>
+                <label style="font-size:0.65rem; color:#94a3b8; display:block;">x_end</label>
+                <input type="number" id="cxEnd" value="2" style="width:100%; padding:8px 10px; background:#0f172a; border:1px solid #334155; border-radius:10px; color:#f1f5f9;">
+            </div>
+            <div>
+                <label style="font-size:0.65rem; color:#94a3b8; display:block;">Steps</label>
+                <input type="number" id="csteps" value="20" style="width:100%; padding:8px 10px; background:#0f172a; border:1px solid #334155; border-radius:10px; color:#f1f5f9;">
+            </div>
+        </div>
+        
+        <button onclick="runCustom()" style="width:100%; margin-top:14px; padding:12px; background:linear-gradient(135deg,#4ecdc4,#22d3ee); border:none; border-radius:40px; font-weight:700; font-size:0.9rem; color:#0f172a; cursor:pointer;">▶ RUN CUSTOM</button>
+    </div>
+</div>
+
+        <!-- ===== RESULTS ===== -->
+        <div>
+            <div class="panel">
+                <h3>📊 Method Comparison Results</h3>
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+                    <div class="result-card" style="border-left-color:#ff6b6b;">
+                        <h4 style="color:#ff6b6b;">RK2 (Midpoint)</h4>
+                        <p id="rk2Result" style="color:#ff6b6b;">Waiting...</p>
+                        <div class="err" id="rk2Error" style="color:#ff6b6b;">—</div>
+                    </div>
+                    <div class="result-card" style="border-left-color:#4ecdc4; border-width: 4px;">
+                        <h4 style="color:#4ecdc4;">⭐ RK4 (Classic)</h4>
+                        <p id="rk4Result" style="color:#4ecdc4;">Waiting...</p>
+                        <div class="err" id="rk4Error" style="color:#4ecdc4;">—</div>
+                    </div>
+                    <div class="result-card" style="border-left-color:#ffe66d;">
+                        <h4 style="color:#ffe66d;">Exact Solution</h4>
+                        <p id="exactResult" style="color:#ffe66d;">Waiting...</p>
+                        <div class="err" style="color:#ffe66d;">—</div>
+                    </div>
+                </div>
+                
+                <div class="winner-banner" id="winnerBanner">🏆 RK4 is MORE ACCURATE than RK2!</div>
+                
+                <div class="comparison-stats">
+                    <h4>📈 Accuracy Comparison</h4>
+                    <div id="comparisonText">Run simulation to see results</div>
+                    <div class="stats-grid" id="statsGrid"></div>
+                </div>
+            </div>
+
+            <!-- ===== MAIN CHART ===== -->
+            <div class="chart-card">
+                <div class="legend">
+                    <span class="legend-item rk4">
+                        <span class="legend-color" style="background:#4ecdc4; box-shadow: 0 0 15px rgba(78,205,196,0.6);"></span>
+                        ⭐ RK4 (4th Order) — BEST
+                    </span>
+                    <span class="legend-item">
+                        <span class="legend-color" style="background:#ff6b6b;"></span>
+                        RK2 (2nd Order)
+                    </span>
+                    <span class="legend-item">
+                        <span class="legend-color" style="background:#ffe66d; border: 2px dashed #ffe66d;"></span>
+                        Exact Solution
+                    </span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="mainChart"></canvas>
+                </div>
+                <div class="hover-info">
+                    🖱️ <strong>Hover over any point</strong> to see RK2, RK4 and Exact values!
+                </div>
+            </div>
+
+            <!-- ===== TOOLTIP DISPLAY ===== -->
+            <div class="tooltip-box" id="tooltipBox">
+                <div style="text-align:center; color:#4ecdc4; font-weight:bold; margin-bottom:8px;">📊 Values at x = <span id="ttX">—</span></div>
+                <div class="tt-row"><span class="tt-label">🔴 RK2 (2nd Order)</span><span class="tt-value" id="ttRK2" style="color:#ff6b6b;">—</span></div>
+                <div class="tt-row"><span class="tt-label">🟢 RK4 (4th Order) ⭐</span><span class="tt-value" id="ttRK4" style="color:#4ecdc4;">—</span></div>
+                <div class="tt-row"><span class="tt-label">🟡 Exact Solution</span><span class="tt-value" id="ttExact" style="color:#ffe66d;">—</span></div>
+                <div class="tt-row"><span class="tt-label">📊 RK4 Error</span><span class="tt-value" id="ttError" style="color:#4ecdc4;">—</span></div>
+            </div>
+
+            <!-- ===== ERROR CHART ===== -->
+            <div class="chart-card">
+                <h3 style="color: #667eea; margin-bottom: 10px;">📉 Error Comparison (Lower is Better)</h3>
+                <div class="error-chart-container">
+                    <canvas id="errorChart"></canvas>
+                </div>
+                <div class="hover-info" style="margin-top: 10px;">
+                    📉 <strong style="color:#4ecdc4;">RK4 Error</strong> (Cyan) is consistently <strong>MUCH LOWER</strong> than <strong style="color:#ff6b6b;">RK2 Error</strong> (Red)!
+                </div>
+            </div>
+
+            <!-- ===== TABLE ===== -->
+            <div class="chart-card">
+                <h3 style="color: #667eea; margin-bottom: 10px;">📋 Numerical Data</h3>
+                <div class="table-container">
+                    <table id="dataTable">
+                        <thead>
+                            <tr>
+                                <th>x</th>
+                                <th style="color:#ff6b6b;">RK2</th>
+                                <th style="color:#4ecdc4;">RK4 ⭐</th>
+                                <th style="color:#ffe66d;">Exact</th>
+                                <th style="color:#ff6b6b;">RK2 Error</th>
+                                <th style="color:#4ecdc4;">RK4 Error</th>
+                                <th>Best</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== ADVANTAGES PAGE ==================== -->
+<div id="advantagesPage" class="page-content">
+    <div class="info-container">
+        <h2>✅ Advantages of Runge-Kutta Methods</h2>
+        <div class="info-grid">
+            <div class="info-card">
+                <h3>🎯 High Accuracy</h3>
+                <p>RK4 provides 4th-order accuracy with local truncation error O(h⁵), making it extremely precise for most practical problems.</p>
+            </div>
+            <div class="info-card">
+                <h3>⚡ Self-Starting</h3>
+                <p>Unlike multi-step methods (Adams-Bashforth, Milne), Runge-Kutta methods don't require special starting procedures.</p>
+            </div>
+            <div class="info-card">
+                <h3>🔄 Easy Implementation</h3>
+                <p>Simple to code and understand, with straightforward formulas that work for any well-behaved ODE.</p>
+            </div>
+            <div class="info-card">
+                <h3>📈 Stable & Reliable</h3>
+                <p>Excellent stability properties for a wide range of problems, including stiff equations (with appropriate step sizes).</p>
+            </div>
+            <div class="info-card">
+                <h3>🛠️ Versatile</h3>
+                <p>Works for both single ODEs and systems of ODEs, making it suitable for complex dynamical systems.</p>
+            </div>
+            <div class="info-card">
+                <h3>📊 Step Size Control</h3>
+                <p>Easy to implement adaptive step size algorithms (RK45, RKF) for error control.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== USE CASES PAGE ==================== -->
+<div id="usecasesPage" class="page-content">
+    <div class="info-container">
+        <h2>💡 Use Cases of Runge-Kutta Methods</h2>
+        <p style="text-align: center; color: #b8c6db; margin-bottom: 30px;">
+            Interactive visualizations showing real applications of RK2 and RK4
+        </p>
+        
+        <div class="usecase-tabs">
+            <button class="usecase-tab active" onclick="showUsecase('aerospace')">🚀 Aerospace</button>
+            <button class="usecase-tab" onclick="showUsecase('physics')">⚛️ Physics</button>
+            <button class="usecase-tab" onclick="showUsecase('biology')">🧬 Biology</button>
+            <button class="usecase-tab" onclick="showUsecase('economics')">💰 Finance</button>
+            <button class="usecase-tab" onclick="showUsecase('chemical')">🏭 Chemical</button>
+            <button class="usecase-tab" onclick="showUsecase('climate')">🌍 Climate</button>
+        </div>
+
+        <div id="aerospaceUsecase" class="usecase-content active">
+            <div class="usecase-grid">
+                <div class="usecase-description">
+                    <h3>🚀 Projectile Motion & Rocket Trajectory</h3>
+                    <p>Runge-Kutta methods solve the equations of motion for projectiles considering:</p>
+                    <ul>
+                        <li>Gravity (g = 9.81 m/s²)</li>
+                        <li>Air resistance (drag proportional to velocity)</li>
+                        <li>Variable mass (for rockets)</li>
+                    </ul>
+                    <p><strong>Differential Equations:</strong></p>
+                    <p style="font-family: monospace; background: #0a0e27; padding: 10px; border-radius: 8px;">
+                        dvₓ/dt = -k·vₓ<br>
+                        dvᵧ/dt = -g - k·vᵧ<br>
+                        dx/dt = vₓ, dy/dt = vᵧ
+                    </p>
+                    <button class="btn-primary" style="margin-top: 15px;" onclick="runAerospaceSim()">🎯 Launch Simulation</button>
+                </div>
+                <div class="usecase-graph">
+                    <canvas id="aerospaceChart" width="400" height="300"></canvas>
+                    <div class="sim-stats" id="aerospaceStats">
+                        <span>🏁 Range: -- m</span>
+                        <span>📈 Max Height: -- m</span>
+                        <span>⏱️ Time of Flight: -- s</span>
+                    </div>
+                </div>
+            </div>
+            <div class="rk-comparison">
+                <h4>🔬 RK2 vs RK4 for Trajectory</h4>
+                <div class="comparison-bars">
+                    <div class="bar-item">
+                        <span>RK2 Accuracy</span>
+                        <div class="bar-bg"><div class="bar-fill" style="width: 65%; background: #ff6b6b;">65%</div></div>
+                    </div>
+                    <div class="bar-item">
+                        <span>RK4 Accuracy</span>
+                        <div class="bar-bg"><div class="bar-fill" style="width: 98%; background: #4ecdc4;">98%</div></div>
+                    </div>
+                </div>
+                <p class="note">RK4 provides significantly more accurate trajectory predictions for long-range missiles and orbital insertion.</p>
+            </div>
+        </div>
+
+        <div id="physicsUsecase" class="usecase-content">
+            <div class="usecase-grid">
+                <div class="usecase-description">
+                    <h3>⚛️ Simple Harmonic Oscillator (Spring-Mass System)</h3>
+                    <p>Runge-Kutta methods solve the fundamental SHO equation:</p>
+                    <ul>
+                        <li>Mass-spring system with damping</li>
+                        <li>Pendulum motion (non-linear)</li>
+                        <li>Quantum wavefunction evolution</li>
+                    </ul>
+                    <p><strong>Differential Equation:</strong></p>
+                    <p style="font-family: monospace; background: #0a0e27; padding: 10px; border-radius: 8px;">
+                        d²x/dt² = -ω²·x - γ·dx/dt<br>
+                        Where ω = √(k/m), γ = damping coefficient
+                    </p>
+                    <div class="param-controls">
+                        <label>Damping (γ): <input type="range" id="damping" min="0" max="1" step="0.05" value="0.2" onchange="runPhysicsSim()"></label>
+                        <label>Spring Constant (k): <input type="range" id="springK" min="1" max="20" step="1" value="10" onchange="runPhysicsSim()"></label>
+                    </div>
+                    <button class="btn-primary" onclick="runPhysicsSim()">🔄 Update Simulation</button>
+                </div>
+                <div class="usecase-graph">
+                    <canvas id="physicsChart" width="400" height="300"></canvas>
+                    <div class="sim-stats" id="physicsStats">
+                        <span>🎯 Period: -- s</span>
+                        <span>📉 Energy Loss: -- %</span>
+                        <span>🔄 Oscillations: --</span>
+                    </div>
+                </div>
+            </div>
+            <div class="rk-comparison">
+                <h4>🔬 RK2 vs RK4 for Oscillatory Systems</h4>
+                <div class="comparison-bars">
+                    <div class="bar-item">
+                        <span>RK2 Energy Drift</span>
+                        <div class="bar-bg"><div class="bar-fill" style="width: 45%; background: #ff6b6b;">45% drift</div></div>
+                    </div>
+                    <div class="bar-item">
+                        <span>RK4 Energy Drift</span>
+                        <div class="bar-bg"><div class="bar-fill" style="width: 5%; background: #4ecdc4;">5% drift</div></div>
+                    </div>
+                </div>
+                <p class="note">RK4 preserves energy much better over long simulations, critical for celestial mechanics and quantum systems.</p>
+            </div>
+        </div>
+
+        <div id="biologyUsecase" class="usecase-content">
+            <div class="usecase-grid">
+                <div class="usecase-description">
+                    <h3>🧬 SIR Epidemic Model</h3>
+                    <p>Runge-Kutta methods solve compartmental models in epidemiology:</p>
+                    <ul>
+                        <li>S = Susceptible population</li>
+                        <li>I = Infected population</li>
+                        <li>R = Recovered population</li>
+                    </ul>
+                    <p><strong>SIR Differential Equations:</strong></p>
+                    <p style="font-family: monospace; background: #0a0e27; padding: 10px; border-radius: 8px; font-size: 12px;">
+                        dS/dt = -β·S·I/N<br>
+                        dI/dt = β·S·I/N - γ·I<br>
+                        dR/dt = γ·I
+                    </p>
+                    <div class="param-controls">
+                        <label>β (Infection Rate): <input type="range" id="beta" min="0.2" max="1.5" step="0.05" value="0.8" onchange="runBioSim()"></label>
+                        <label>γ (Recovery Rate): <input type="range" id="gamma" min="0.1" max="0.8" step="0.05" value="0.3" onchange="runBioSim()"></label>
+                        <label>R₀ = β/γ: <span id="r0Value">2.67</span></label>
+                    </div>
+                    <button class="btn-primary" onclick="runBioSim()">🦠 Run Epidemic Simulation</button>
+                </div>
+                <div class="usecase-graph">
+                    <canvas id="biologyChart" width="400" height="300"></canvas>
+                    <div class="sim-stats" id="bioStats">
+                        <span>🏥 Peak Infected: --%</span>
+                        <span>💉 Total Infected: --%</span>
+                        <span>📅 Peak Day: --</span>
+                    </div>
+                </div>
+            </div>
+            <div class="rk-comparison">
+                <h4>🔬 RK2 vs RK4 for Epidemic Modeling</h4>
+                <div class="comparison-bars">
+                    <div class="bar-item">
+                        <span>RK2 Stability Limit</span>
+                        <div class="bar-bg"><div class="bar-fill" style="width: 70%; background: #ff6b6b;">h ≤ 0.05</div></div>
+                    </div>
+                    <div class="bar-item">
+                        <span>RK4 Stability Limit</span>
+                        <div class="bar-bg"><div class="bar-fill" style="width: 90%; background: #4ecdc4;">h ≤ 0.1</div></div>
+                    </div>
+                </div>
+                <p class="note">RK4 allows larger time steps while maintaining stability, crucial for long-term pandemic forecasting.</p>
+            </div>
+        </div>
+
+        <div id="economicsUsecase" class="usecase-content">
+            <div class="usecase-grid">
+                <div class="usecase-description">
+                    <h3>💰 Black-Scholes & Stock Price Modeling</h3>
+                    <p>Runge-Kutta methods solve stochastic differential equations in quantitative finance:</p>
+                    <ul>
+                        <li>Option pricing and derivatives valuation</li>
+                        <li>Risk management and portfolio optimization</li>
+                        <li>Interest rate modeling (Vasicek, CIR models)</li>
+                    </ul>
+                    <p><strong>Geometric Brownian Motion (GBM):</strong></p>
+                    <p style="font-family: monospace; background: #0a0e27; padding: 10px; border-radius: 8px; font-size: 12px;">
+                        dS = μS dt + σS dW<br>
+                        Where: μ = drift, σ = volatility, dW = Wiener process
+                    </p>
+                    <div class="param-controls">
+                        <label>Volatility (σ): <input type="range" id="volatility" min="0.1" max="0.8" step="0.02" value="0.3" onchange="runEconomicsSim()"></label>
+                        <label>Risk-free Rate (r): <input type="range" id="riskRate" min="0.01" max="0.15" step="0.01" value="0.05" onchange="runEconomicsSim()"></label>
+                        <label>Initial Stock Price: $<span id="stockPriceVal">100</span></label>
+                    </div>
+                    <button class="btn-primary" onclick="runEconomicsSim()">📈 Simulate Stock Path</button>
+                </div>
+                <div class="usecase-graph">
+                    <canvas id="economicsChart" width="400" height="300"></canvas>
+                    <div class="sim-stats" id="economicsStats">
+                        <span>💵 Call Option: $--</span>
+                        <span>📉 Put Option: $--</span>
+                        <span>📊 Delta (Hedge): --</span>
+                    </div>
+                </div>
+            </div>
+            <div class="rk-comparison">
+                <h4>🔬 RK2 vs RK4 for Financial Modeling</h4>
+                <div class="comparison-bars">
+                    <div class="bar-item">
+                        <span>RK2 Convergence Speed</span>
+                        <div class="bar-bg"><div class="bar-fill" style="width: 55%; background: #ff6b6b;">55%</div></div>
+                    </div>
+                    <div class="bar-item">
+                        <span>RK4 Convergence Speed</span>
+                        <div class="bar-bg"><div class="bar-fill" style="width: 92%; background: #4ecdc4;">92%</div></div>
+                    </div>
+                </div>
+                <p class="note">RK4 provides faster convergence for option pricing, critical for high-frequency trading where milliseconds matter.</p>
+            </div>
+        </div>
+
+        <div id="chemicalUsecase" class="usecase-content">
+            <div class="usecase-grid">
+                <div class="usecase-description">
+                    <h3>🏭 Chemical Reaction Kinetics (CSTR)</h3>
+                    <p>Runge-Kutta methods solve continuous stirred-tank reactor equations:</p>
+                    <ul>
+                        <li>First-order reaction: A → B</li>
+                        <li>Concentration vs time dynamics</li>
+                        <li>Temperature control and heat transfer</li>
+                    </ul>
+                    <p><strong>Reaction Kinetics ODEs:</strong></p>
+                    <p style="font-family: monospace; background: #0a0e27; padding: 10px; border-radius: 8px; font-size: 11px;">
+                        dC/dt = -k·C (First-order reaction)<br>
+                        k = A·exp(-Ea/(R·T)) (Arrhenius equation)
+                    </p>
+                    <div class="param-controls">
+                        <label>Reaction Rate (k): <input type="range" id="reactionRate" min="0.1" max="2.0" step="0.05" value="0.8" onchange="runChemicalSim()"></label>
+                        <label>Temperature (K): <input type="range" id="reactorTemp" min="300" max="500" step="10" value="350" onchange="runChemicalSim()"></label>
+                        <label>Initial Concentration: <span id="concVal">1.0 mol/L</span></label>
+                    </div>
+                    <button class="btn-primary" onclick="runChemicalSim()">🧪 Run Reaction</button>
+                </div>
+                <div class="usecase-graph">
+                    <canvas id="chemicalChart" width="400" height="300"></canvas>
+                    <div class="sim-stats" id="chemicalStats">
+                        <span>⚡ Half-life: -- s</span>
+                        <span>📉 Final Conc: -- mol/L</span>
+                        <span>🔥 Conversion: --%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="rk-comparison">
+                <h4>🔬 RK2 vs RK4 for Reaction Kinetics</h4>
+                <div class="comparison-bars">
+                    <div class="bar-item">
+                        <span>RK2 Stability (stiff)</span>
+                        <div class="bar-bg"><div class="bar-fill" style="width: 40%; background: #ff6b6b;">h ≤ 0.01</div></div>
+                    </div>
+                    <div class="bar-item">
+                        <span>RK4 Stability (stiff)</span>
+                        <div class="bar-bg"><div class="bar-fill" style="width: 65%; background: #4ecdc4;">h ≤ 0.025</div></div>
+                    </div>
+                </div>
+                <p class="note">RK4 handles stiff reaction kinetics better, allowing larger time steps while maintaining stability.</p>
+            </div>
+        </div>
+
+        <div id="climateUsecase" class="usecase-content">
+            <div class="usecase-grid">
+                <div class="usecase-description">
+                    <h3>🌍 Global Temperature & Carbon Cycle Model</h3>
+                    <p>Runge-Kutta methods solve Earth system dynamics:</p>
+                    <ul>
+                        <li>Energy balance model (EBM)</li>
+                        <li>Carbon cycle and ocean uptake</li>
+                        <li>Ice-albedo feedback mechanisms</li>
+                    </ul>
+                    <p><strong>Climate ODE System:</strong></p>
+                    <p style="font-family: monospace; background: #0a0e27; padding: 10px; border-radius: 8px; font-size: 11px;">
+                        dT/dt = (S₀(1-α)/4 - εσT⁴)/C<br>
+                        dCO₂/dt = E - k·(CO₂ - CO₂_eq)
+                    </p>
+                    <div class="param-controls">
+                        <label>CO₂ Emission (Gt/yr): <input type="range" id="co2Emission" min="0" max="20" step="1" value="10" onchange="runClimateSim()"></label>
+                        <label>Albedo Feedback (β): <input type="range" id="albedo" min="0" max="0.02" step="0.002" value="0.008" onchange="runClimateSim()"></label>
+                        <label>Ocean Uptake: <span id="uptakeVal">0.15 /yr</span></label>
+                    </div>
+                    <button class="btn-primary" onclick="runClimateSim()">🌡️ Run Climate Model</button>
+                </div>
+                <div class="usecase-graph">
+                    <canvas id="climateChart" width="400" height="300"></canvas>
+                    <div class="sim-stats" id="climateStats">
+                        <span>🌡️ Temp Rise: --°C</span>
+                        <span>💨 CO₂ Level: -- ppm</span>
+                        <span>❄️ Albedo Change: --%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="rk-comparison">
+                <h4>🔬 RK2 vs RK4 for Climate Projections</h4>
+                <div class="comparison-bars">
+                    <div class="bar-item">
+                        <span>RK2 Long-term Drift</span>
+                        <div class="bar-bg"><div class="bar-fill" style="width: 35%; background: #ff6b6b;">35% error</div></div>
+                    </div>
+                    <div class="bar-item">
+                        <span>RK4 Long-term Drift</span>
+                        <div class="bar-bg"><div class="bar-fill" style="width: 8%; background: #4ecdc4;">8% error</div></div>
+                    </div>
+                </div>
+                <p class="note">RK4 is essential for century-scale climate projections where cumulative errors must be minimized.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== LIMITATIONS PAGE ==================== -->
+<div id="limitationsPage" class="page-content">
+    <div class="info-container">
+        <h2>⚠️ Limitations of Runge-Kutta Methods</h2>
+        
+        <h3 style="color: #ff6b6b; margin-top: 20px;">🔴 RK2 (Midpoint Method) Limitations</h3>
+        <div class="info-grid">
+            <div class="info-card warning">
+                <h3>📉 Lower Order Accuracy</h3>
+                <p>RK2 is only 2nd-order accurate (O(h³)). For the same step size, RK4 is typically 100-1000× more accurate.</p>
+            </div>
+            <div class="info-card warning">
+                <h3>⚡ Faster Error Growth</h3>
+                <p>Local truncation error O(h³) means errors accumulate faster than RK4, requiring smaller step sizes for equivalent accuracy.</p>
+            </div>
+            <div class="info-card warning">
+                <h3>🎯 Poor for Curved Solutions</h3>
+                <p>RK2 approximates using only 2 slope evaluations, making it less accurate for highly nonlinear or oscillatory ODEs.</p>
+            </div>
+            <div class="info-card warning">
+                <h3>📊 Larger Global Error</h3>
+                <p>For the same step size, RK2's global error is typically much larger than RK4's (often 10-100× worse).</p>
+            </div>
+        </div>
+
+        <h3 style="color: #4ecdc4; margin-top: 30px;">🟢 RK4 (Classic Method) Limitations</h3>
+        <div class="info-grid">
+            <div class="info-card warning">
+                <h3>💻 Higher Computational Cost</h3>
+                <p>RK4 requires 4 function evaluations per step (2× more than RK2), making it more expensive for large simulations.</p>
+            </div>
+            <div class="info-card warning">
+                <h3>📏 Fixed Step Size</h3>
+                <p>Standard RK4 doesn't automatically adjust step size; requires adaptive variants (RK45, RKF) for error control.</p>
+            </div>
+            <div class="info-card warning">
+                <h3>🔢 Stability Limitations</h3>
+                <p>For stiff equations, explicit RK4 requires very small step sizes to maintain stability (same issue as RK2 but slightly better).</p>
+            </div>
+            <div class="info-card warning">
+                <h3>📊 No Built-in Error Estimate</h3>
+                <p>Standard RK4 doesn't provide local error estimates; requires embedded methods like RK45 (Fehlberg) for error control.</p>
+            </div>
+            <div class="info-card warning">
+                <h3>🔄 Order Limitations</h3>
+                <p>Higher-order RK methods (RK5, RK6) require more evaluations but diminishing returns in accuracy improvement.</p>
+            </div>
+        </div>
+
+        <div class="comparison-box" style="margin-top: 30px;">
+            <h3>📊 RK2 vs RK4: Limitation Comparison</h3>
+            <table class="comparison-table">
+                <thead>
+                    <tr><th>Aspect</th><th>RK2</th><th>RK4</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Order of Accuracy</td><td style="color: #ff6b6b;">2nd Order (O(h³))</td><td style="color: #4ecdc4;">4th Order (O(h⁵))</td></tr>
+                    <tr><td>Function Evaluations/Step</td><td style="color: #4ecdc4;">2 evaluations (cheaper)</td><td style="color: #ff6b6b;">4 evaluations (2× cost)</td></tr>
+                    <tr><td>Typical Error (h=0.1)</td><td style="color: #ff6b6b;">~10⁻³ to 10⁻⁴</td><td style="color: #4ecdc4;">~10⁻⁶ to 10⁻⁸</td></tr>
+                    <tr><td>Stability for Stiff Equations</td><td colspan="2" style="color: #ff6b6b;">Both require very small h (explicit methods limitation)</td></tr>
+                    <tr><td>Adaptive Step Size Support</td><td colspan="2">Both require embedded variants (RK23, RK45)</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="why-section" style="margin-top: 30px;">
+            <h3>💡 When to Choose RK2 vs RK4?</h3>
+            <ul style="color: #b8c6db; line-height: 1.8;">
+                <li><strong style="color: #4ecdc4;">Choose RK2 when:</strong> You need fast computation, rough estimates are acceptable, or you're prototyping simple ODEs.</li>
+                <li><strong style="color: #4ecdc4;">Choose RK4 when:</strong> You need high accuracy, smooth solutions, or have moderate computational resources.</li>
+                <li><strong style="color: #ff6b6b;">Neither is ideal for:</strong> Extremely stiff equations (use implicit methods like BDF or Radau).</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== WHY RUNGE-KUTTA PAGE ==================== -->
+<div id="whyPage" class="page-content">
+    <div class="info-container">
+        <h2>⭐ Why Choose Runge-Kutta Methods?</h2>
+        <div class="why-content">
+            <div class="why-section">
+                <h3>🏆 Best Balance of Accuracy & Efficiency</h3>
+                <p>RK4 offers an optimal trade-off between computational cost and numerical accuracy for 90% of engineering applications.</p>
+            </div>
+            <div class="why-section">
+                <h3>🌍 Industry Standard</h3>
+                <p>Used in MATLAB's ode45, SciPy's solve_ivp, and virtually every scientific computing library.</p>
+            </div>
+            <div class="why-section">
+                <h3>📚 Easy to Learn & Teach</h3>
+                <p>Clear geometric interpretation (slope averaging) makes it perfect for numerical analysis education.</p>
+            </div>
+            <div class="why-section">
+                <h3>🔧 Extensible</h3>
+                <p>Foundation for advanced methods: Runge-Kutta-Fehlberg (RKF), Dormand-Prince, and adaptive step size algorithms.</p>
+            </div>
+            <div class="comparison-box">
+                <h3>📊 RK2 vs RK4 vs Others</h3>
+                <table class="comparison-table">
+                    <tr><th>Method</th><th>Order</th><th>Evaluations/Step</th><th>Error (h=0.1)</th></tr>
+                    <tr><td>Euler</td><td>1st</td><td>1</td><td>O(h²) ~ 0.01</td></tr>
+                    <tr><td>RK2</td><td>2nd</td><td>2</td><td>O(h³) ~ 0.001</td></tr>
+                    <tr><td><strong>RK4</strong></td><td><strong>4th</strong></td><td><strong>4</strong></td><td><strong>O(h⁵) ~ 1e-5</strong></td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer>
+    <div class="footer-content">
+        <div class="footer-left"><strong>Runge-Kutta Method Visualizer</strong></div>
+        <div class="footer-nav">
+            <a href="#" onclick="showPage('interactive'); return false;">Interactive</a> •
+            <a href="#" onclick="showPage('advantages'); return false;">Advantages</a> •
+            <a href="#" onclick="showPage('usecases'); return false;">Use Cases</a> •
+            <a href="#" onclick="showPage('limitations'); return false;">Limitations</a> •
+            <a href="#" onclick="showPage('why'); return false;">Why Runge-Kutta?</a>
+        </div>
+        <div class="footer-right">© 2026 Numerical Analysis Project</div>
+    </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

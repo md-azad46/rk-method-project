@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+
+<html data-theme="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Taylor Series Method Calculator | Numerical RK Learning Platform</title>
+<link href="https://cdn.plot.ly" rel="preconnect"/>
+<script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('numerical-runge-kutta-theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      } catch (error) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+<link href="assets/css/styles.css" rel="stylesheet"/>
+</head>
+<body data-method="taylor">
+<header class="site-header" id="top">
+<div class="container navbar">
+<a class="brand" href="index.html"><span class="brand-mark">RK</span><span>Numerical RK</span></a>
+<button class="menu-btn" id="menuBtn" type="button">☰ Menu</button>
+<nav class="nav-links" id="navLinks">
+<a class="nav-link" href="index.html">Home</a>
+<a class="nav-link" href="euler.html">Euler Method</a>
+<a class="nav-link active" href="taylor.html">Taylor Series</a>
+<div class="dropdown">
+<button class="dropdown-toggle" type="button">RK2 Method ▾</button>
+<div class="dropdown-menu">
+<a class="" href="rk2-heun.html">Heun Method</a>
+<a class="" href="rk2-midpoint.html">Midpoint Method</a>
+<a class="" href="rk2-ralston.html">Ralston Method</a>
+</div>
+</div>
+<a class="nav-link" href="rk4.html">RK4 Method</a>
+<a class="nav-link" href="about.html">About</a>
+<a class="nav-link" href="contact.html">Contact</a>
+<button aria-label="Toggle theme" class="theme-toggle icon-toggle" id="themeBtn" title="Toggle theme" type="button">🌙</button>
+</nav>
+</div>
+</header>
+<main>
+<section class="container method-hero">
+<div class="badge" id="methodBadge">3rd order</div>
+<h1 id="methodTitle">Taylor Series Method Calculator</h1>
+<p class="lead" id="methodDescription">Compute Taylor series method approximations with detailed step-by-step arithmetic and graphs.</p>
+</section>
+<section class="container solver-layout">
+<aside class="panel panel-pad sticky-panel input-panel">
+<h2>Input</h2>
+<p class="help">Load any example or edit the function. Use <span class="code">exp(x)</span>, <span class="code">sin(x)</span>, <span class="code">x^2</span>, etc.</p>
+<div class="alert" id="errorBox"></div>
+<div class="examples-first">
+<h3>Examples</h3>
+<p class="help">Click any example to load values. Then click Calculate to show the solution.</p>
+<div class="example-list" id="exampleList"></div>
+</div>
+<form id="methodForm">
+<div class="form-group"><label for="fInput">Derivative function f(x,y)</label><input id="fInput" required="" type="text"/></div>
+<div class="form-group"><label for="exactInput">Exact solution y(x)</label><input id="exactInput" required="" type="text"/></div>
+<div class="form-grid">
+<div class="form-group"><label for="x0Input">Initial x₀</label><input id="x0Input" required="" step="any" type="number"/></div>
+<div class="form-group"><label for="y0Input">Initial y₀</label><input id="y0Input" required="" step="any" type="number"/></div>
+<div class="form-group"><label for="xEndInput">Final x</label><input id="xEndInput" required="" step="any" type="number"/></div>
+<div class="form-group"><label for="hInput">Step size h</label><input id="hInput" min="0.000001" required="" step="any" type="number"/></div>
+</div>
+<div class="actions" style="margin-top: 10px;"><button class="btn btn-primary" type="submit">Calculate</button><button class="btn btn-ghost" id="resetBtn" type="button">Reset</button></div>
+</form>
+</aside>
+<section>
+<div class="panel panel-pad summary-panel is-hidden">
+<div class="section-head">
+<div>
+<h2>Full Problem Solution</h2>
+<p class="formula-line">Formula:</p>
+<div class="formula-pill" id="methodFormula">y<sub>n+1</sub> = y<sub>n</sub> + h y′<sub>n</sub> + (h<sup>2</sup>/2!) y″<sub>n</sub> + (h<sup>3</sup>/3!) y‴<sub>n</sub></div>
+</div>
+<div class="actions" style="margin-top:0;"><button class="btn btn-ghost btn-small" id="copyBtn" type="button">Copy solution</button><button class="btn btn-ghost btn-small" id="downloadBtn" type="button">Download CSV</button></div>
+</div>
+<div class="result-grid" id="metrics"></div>
+</div>
+<div class="panel chart-card is-hidden">
+<h3>Graphical Visualization</h3>
+<div class="chart" id="solutionChart"></div>
+</div>
+<div class="panel chart-card is-hidden">
+<h3>Error curve and improvement comparison</h3>
+<p class="help">This graph shows absolute error for the current method and compares it with the older Euler method when available.</p>
+<div class="chart error-chart" id="errorChart"></div>
+</div>
+<div class="panel panel-pad selected-card is-hidden" id="selectedPoint"><h3>Selected point value</h3><p>Click a point in the graph to see details here.</p></div>
+<div class="panel panel-pad table-panel is-hidden">
+<h2 id="methodTableTitle">Taylor step table</h2>
+<div class="table-wrap" id="resultTable"></div>
+</div>
+</section>
+</section>
+</main>
+<footer class="footer">
+<div class="container">
+<div class="footer-grid">
+<div><h3>▣ Numerical RK</h3><p>A premium educational platform for visualizing and solving Euler, Taylor, RK2 and RK4 ODE methods step-by-step.</p></div>
+<div><h3>Methods</h3><a href="euler.html">Euler Method</a><a href="taylor.html">Taylor Series</a><a href="rk2-heun.html">RK2 Heun</a><a href="rk2-midpoint.html">RK2 Midpoint</a><a href="rk2-ralston.html">RK2 Ralston</a><a href="rk4.html">RK4 Method</a></div>
+<div><h3>Quick Links</h3><a href="index.html">Home</a><a href="learn.html">Theory Guide</a><a href="python.html">Python Implementation</a><a href="contact.html">Contact Support</a></div>
+<div><h3>Contact Info</h3><p>✉ azadcse14716@gmail.com</p><p>⌖ CSE Department, University of Barishal</p><div class="social-links"><a aria-label="Facebook" href="#">f</a><a aria-label="Instagram" href="#">◎</a><a aria-label="LinkedIn" href="#">in</a><a aria-label="Twitter" href="#">𝕏</a></div></div>
+</div>
+<div class="footer-bottom"><span>© 2026 Numerical RK. All rights reserved.</span><span class="footer-dynamic">Taylor series • calculator • graph</span><span class="footer-founder">Founded by <strong>MD. Azad</strong> — CSE Student, University of Barishal</span></div>
+</div>
+</footer>
+<a class="to-top" href="#top">↑</a>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script src="assets/js/methods.js"></script>
+<script src="assets/js/spa.js"></script>
+</body>
+</html>

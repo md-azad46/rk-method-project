@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Theory | Numerical RK Learning Platform</title>
+  <link rel="preconnect" href="https://cdn.plot.ly" />
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('numerical-runge-kutta-theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      } catch (error) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body >
+
+<header class="site-header" id="top">
+  <div class="container navbar">
+    <a href="index.html" class="brand"><span class="brand-mark">RK</span><span>Numerical RK</span></a>
+    <button class="menu-btn" id="menuBtn" type="button">☰ Menu</button>
+    <nav class="nav-links" id="navLinks">
+      <a class="nav-link " href="index.html">Home</a>
+      <a class="nav-link " href="euler.html">Euler Method</a>
+      <a class="nav-link " href="taylor.html">Taylor Series</a>
+      <div class="dropdown">
+        <button class="dropdown-toggle " type="button">RK2 Method ▾</button>
+        <div class="dropdown-menu">
+          <a class="" href="rk2-heun.html">Heun Method</a>
+          <a class="" href="rk2-midpoint.html">Midpoint Method</a>
+          <a class="" href="rk2-ralston.html">Ralston Method</a>
+        </div>
+      </div>
+      <a class="nav-link " href="rk4.html">RK4 Method</a>
+      <a class="nav-link " href="about.html">About</a>
+      <a class="nav-link " href="contact.html">Contact</a>
+      <button class="theme-toggle icon-toggle" id="themeBtn" type="button" title="Toggle theme" aria-label="Toggle theme">🌙</button>
+    </nav>
+  </div>
+</header>
+
+
+<main>
+  <section class="smart-theory-hero container">
+    <div class="badge">Complete theory guide</div>
+    <h1>Euler, Taylor, RK2 and RK4 Numerical ODE Methods</h1>
+    <p class="lead">A clean book-style theory page for first-order initial value problems. Each method includes the concept, formula, algorithm, accuracy, advantages, limitations, comparison idea, and when to use it.</p>
+    <div class="theory-overview-grid">
+      <a class="theory-mini-card" href="#euler-theory"><strong>Euler Method</strong><span>1 slope, first-order method</span></a>
+      <a class="theory-mini-card" href="#taylor-theory"><strong>Taylor Series</strong><span>Derivative expansion method</span></a>
+      <a class="theory-mini-card" href="#heun-theory"><strong>RK2 Heun</strong><span>Predictor-corrector average slope</span></a>
+      <a class="theory-mini-card" href="#midpoint-theory"><strong>RK2 Midpoint</strong><span>Uses middle slope of the step</span></a>
+      <a class="theory-mini-card" href="#ralston-theory"><strong>RK2 Ralston</strong><span>Weighted slope with smaller error constant</span></a>
+      <a class="theory-mini-card" href="#rk4-theory"><strong>RK4 Method</strong><span>4 slopes, high accuracy</span></a>
+    </div>
+  </section>
+
+  <section class="content-section container">
+    <div class="tabs theory-nav">
+      <a class="tab active" href="#ivp">IVP</a>
+      <a class="tab" href="#euler-theory">Euler</a>
+      <a class="tab" href="#taylor-theory">Taylor</a>
+      <a class="tab" href="#rk2-general">RK2 idea</a>
+      <a class="tab" href="#heun-theory">Heun</a>
+      <a class="tab" href="#midpoint-theory">Midpoint</a>
+      <a class="tab" href="#ralston-theory">Ralston</a>
+      <a class="tab" href="#rk4-theory">RK4</a>
+      <a class="tab" href="#comparison-theory">Comparison</a>
+    </div>
+
+    <article class="theory-article">
+      <section class="card content-card theory-card" id="ivp">
+        <h2>1. Initial Value Problem and Numerical Approximation</h2>
+        <p>Euler, Taylor and Runge-Kutta methods solve first-order ordinary differential equations when we know an initial point but do not want to solve the equation analytically. The standard problem is called an initial value problem.</p>
+        <div class="math-box"><strong>IVP:</strong> y′ = f(x, y), &nbsp; y(x₀) = y₀</div>
+        <p>The method starts at the known point <strong>(x₀, y₀)</strong>. Then the interval is divided into equal steps of size <strong>h</strong>. At every step, the method estimates the slope of the curve and calculates the next approximate value.</p>
+        <div class="math-box"><strong>Mesh point:</strong> xₙ = x₀ + nh</div>
+        <div class="theory-callout">In this website, every method page shows three curves: the exact solution curve, the numerical method curve, and the absolute error curve. Clicking any graph point shows its x value, method value, exact value, and error.</div>
+        <h3>Important notation</h3>
+        <ul>
+          <li><strong>f(x, y)</strong> means the derivative function or slope function.</li>
+          <li><strong>h</strong> means step size. Smaller h usually increases accuracy but needs more steps.</li>
+          <li><strong>yₙ</strong> means the numerical approximation at xₙ.</li>
+          <li><strong>y(xₙ)</strong> means the exact solution value at xₙ, when exact solution is known.</li>
+          <li><strong>Absolute error</strong> means |exact value − numerical value|.</li>
+        </ul>
+      </section>
+
+      <section class="card content-card theory-card" id="euler-theory">
+        <h2>2. Euler Method</h2>
+        <p>Euler Method is the simplest numerical method for solving a first-order initial value problem. It uses the slope at the current point and moves forward in a straight line. It is easy to understand because it directly follows the tangent direction of the solution curve.</p>
+        <div class="formula-row">
+          <div class="math-box"><strong>Slope:</strong> k₁ = f(xₙ, yₙ)</div>
+          <div class="math-box"><strong>Update:</strong> yₙ₊₁ = yₙ + hk₁</div>
+          <div class="math-box"><strong>x update:</strong> xₙ₊₁ = xₙ + h</div>
+        </div>
+        <h3>Geometrical idea</h3>
+        <p>At each point, Euler Method draws a tangent line to the curve. Then it moves along that tangent line for one step. Because the real curve may bend, the tangent line can slowly move away from the exact solution.</p>
+        <h3>Algorithm</h3>
+        <ol>
+          <li>Choose x₀, y₀, final x, and step size h.</li>
+          <li>Calculate the slope k₁ = f(xₙ, yₙ).</li>
+          <li>Find the next value yₙ₊₁ = yₙ + hk₁.</li>
+          <li>Update xₙ₊₁ = xₙ + h.</li>
+          <li>Repeat until reaching the final x value.</li>
+        </ol>
+        <h3>Accuracy</h3>
+        <p>Euler is a first-order method. Its local truncation error is O(h²), and its global error is O(h). This means that if h is reduced, the accuracy improves, but not as fast as higher-order Runge-Kutta methods.</p>
+        <div class="math-box"><strong>Error order:</strong> Local error O(h²), global error O(h)</div>
+        <div class="pro-con-grid">
+          <div><h4>Advantages</h4><ul><li>Very simple formula.</li><li>Easy to calculate by hand.</li><li>Good for learning the basic idea of numerical ODE solving.</li></ul></div>
+          <div><h4>Limitations</h4><ul><li>Low accuracy for large h.</li><li>Error can accumulate quickly.</li><li>Not suitable for high-precision scientific computation.</li></ul></div>
+        </div>
+      </section>
+
+      <section class="card content-card theory-card" id="taylor-theory">
+        <h2>3. Taylor Series Method</h2>
+        <p>The Taylor Series Method improves the basic tangent-line idea by adding higher derivative terms of the solution. Instead of using only the first derivative, it approximates the next value from a local polynomial expansion around the current point.</p>
+        <div class="formula-row">
+          <div class="math-box"><strong>Taylor expansion:</strong> y(xₙ + h) = y(xₙ) + hy′(xₙ) + h²y″(xₙ)/2! + h³y‴(xₙ)/3! + ...</div>
+          <div class="math-box"><strong>Third-order update:</strong> yₙ₊₁ = yₙ + hy′ₙ + h²y″ₙ/2 + h³y‴ₙ/6</div>
+          <div class="math-box"><strong>For ODE:</strong> y′ₙ = f(xₙ, yₙ)</div>
+        </div>
+        <h3>Main concept</h3>
+        <p>Euler Method uses only the first derivative, so it moves in a straight tangent direction. Taylor Series Method also uses curvature information through second and third derivatives. Because of this, the Taylor curve usually stays closer to the exact solution than Euler for the same step size.</p>
+        <h3>Algorithm</h3>
+        <ol>
+          <li>Start from the initial value x₀ and y₀.</li>
+          <li>Calculate y′ using the given differential equation f(x, y).</li>
+          <li>Calculate or estimate higher derivatives such as y″ and y‴.</li>
+          <li>Substitute all derivative values into the Taylor formula.</li>
+          <li>Repeat the process until the final x value is reached.</li>
+        </ol>
+        <h3>Accuracy</h3>
+        <p>If the formula is taken up to the third derivative, the local truncation error is approximately O(h⁴), and the global error is approximately O(h³). More derivative terms can increase accuracy, but the calculation becomes more difficult.</p>
+        <div class="math-box"><strong>Error order:</strong> Third-order Taylor method has global error O(h³)</div>
+        <div class="pro-con-grid">
+          <div><h4>Advantages</h4><ul><li>More accurate than Euler when derivatives are available.</li><li>Gives a clear theoretical link between calculus and numerical methods.</li><li>Good for educational demonstrations of local polynomial approximation.</li></ul></div>
+          <div><h4>Limitations</h4><ul><li>Higher derivatives can be difficult to calculate manually.</li><li>For complex differential equations, Runge-Kutta methods are often easier to use.</li><li>Accuracy depends on correctly evaluating derivative terms.</li></ul></div>
+        </div>
+        <div class="theory-callout"><strong>Website behavior:</strong> On the Taylor page, the graph compares Taylor values with the older Euler method and shows how much the Taylor error improves compared with Euler.</div>
+      </section>
+
+      <section class="card content-card theory-card" id="rk2-general">
+        <h2>4. General Idea of Second-Order Runge-Kutta Methods</h2>
+        <p>Second-order Runge-Kutta methods improve Euler Method by using two slope evaluations in one step. The first slope is normally taken at the starting point. The second slope is taken at another point inside the interval or at the end of the interval. Then these slopes are combined to get a better average slope.</p>
+        <div class="formula-row">
+          <div class="math-box"><strong>First slope:</strong> k₁ = f(xₙ, yₙ)</div>
+          <div class="math-box"><strong>Second slope:</strong> k₂ = f(xₙ + αh, yₙ + βhk₁)</div>
+          <div class="math-box"><strong>General update:</strong> yₙ₊₁ = yₙ + h(w₁k₁ + w₂k₂)</div>
+        </div>
+        <p>Different choices of α, β, w₁, and w₂ produce different RK2 formulas. In this project, RK2 is divided into three separate methods: Heun, Midpoint, and Ralston.</p>
+        <div class="math-box"><strong>Error order:</strong> Local error O(h³), global error O(h²)</div>
+      </section>
+
+      <section class="card content-card theory-card" id="heun-theory">
+        <h2>5. RK2 Heun Method</h2>
+        <p>Heun Method is also known as the Improved Euler Method or a predictor-corrector method. It first predicts the next value using Euler’s idea. Then it calculates the slope at that predicted endpoint. Finally, it takes the average of the starting slope and the endpoint slope.</p>
+        <div class="formula-row">
+          <div class="math-box"><strong>Predictor slope:</strong> k₁ = f(xₙ, yₙ)</div>
+          <div class="math-box"><strong>Corrector slope:</strong> k₂ = f(xₙ + h, yₙ + hk₁)</div>
+          <div class="math-box"><strong>Final update:</strong> yₙ₊₁ = yₙ + h(k₁ + k₂)/2</div>
+        </div>
+        <h3>Step-by-step explanation</h3>
+        <p>The first slope k₁ estimates the direction at the beginning of the interval. This gives a predicted endpoint. The second slope k₂ measures the direction at that endpoint. Averaging k₁ and k₂ gives a more balanced slope for the whole interval.</p>
+        <h3>Algorithm</h3>
+        <ol>
+          <li>Calculate k₁ at the current point.</li>
+          <li>Predict an endpoint using yₙ + hk₁.</li>
+          <li>Calculate k₂ at the predicted endpoint.</li>
+          <li>Average k₁ and k₂.</li>
+          <li>Use the average slope to calculate yₙ₊₁.</li>
+        </ol>
+        <div class="pro-con-grid">
+          <div><h4>Best use</h4><p>Good when the endpoint slope gives useful correction information and when a simple second-order method is enough.</p></div>
+          <div><h4>Main feature</h4><p>It uses the average of beginning and ending slopes, so it behaves like a corrected Euler step.</p></div>
+        </div>
+      </section>
+
+      <section class="card content-card theory-card" id="midpoint-theory">
+        <h2>6. RK2 Midpoint Method</h2>
+        <p>The Midpoint Method estimates the slope at the middle of the interval and uses that midpoint slope for the full step. The idea is that the middle slope often represents the average slope of the interval better than the starting slope.</p>
+        <div class="formula-row">
+          <div class="math-box"><strong>Initial slope:</strong> k₁ = f(xₙ, yₙ)</div>
+          <div class="math-box"><strong>Midpoint slope:</strong> k₂ = f(xₙ + h/2, yₙ + hk₁/2)</div>
+          <div class="math-box"><strong>Final update:</strong> yₙ₊₁ = yₙ + hk₂</div>
+        </div>
+        <h3>Geometrical idea</h3>
+        <p>Instead of immediately moving to the endpoint, the method first takes a half-step estimate. It then evaluates the slope at that midpoint and uses the midpoint slope for the entire interval.</p>
+        <h3>Algorithm</h3>
+        <ol>
+          <li>Calculate k₁ at the starting point.</li>
+          <li>Estimate the midpoint: xₙ + h/2 and yₙ + hk₁/2.</li>
+          <li>Calculate k₂ at the midpoint.</li>
+          <li>Calculate yₙ₊₁ = yₙ + hk₂.</li>
+        </ol>
+        <div class="pro-con-grid">
+          <div><h4>Advantages</h4><p>Simple and often more accurate than Heun for problems where the middle behavior represents the whole interval well.</p></div>
+          <div><h4>Limitation</h4><p>It still has global error O(h²), so it is less accurate than RK4 for the same step size.</p></div>
+        </div>
+      </section>
+
+      <section class="card content-card theory-card" id="ralston-theory">
+        <h2>7. RK2 Ralston Method</h2>
+        <p>Ralston Method is a second-order Runge-Kutta method designed to reduce the local truncation error constant. It uses a weighted average of two slopes, but it gives more importance to the second slope.</p>
+        <div class="formula-row">
+          <div class="math-box"><strong>First slope:</strong> k₁ = f(xₙ, yₙ)</div>
+          <div class="math-box"><strong>Second slope:</strong> k₂ = f(xₙ + 2h/3, yₙ + 2hk₁/3)</div>
+          <div class="math-box"><strong>Final update:</strong> yₙ₊₁ = yₙ + h(k₁/4 + 3k₂/4)</div>
+        </div>
+        <h3>Why the weights are different</h3>
+        <p>Heun gives equal weight to two slopes. Ralston gives only 1/4 weight to k₁ and 3/4 weight to k₂. This special choice is made to reduce the size of the error term for many ordinary differential equations.</p>
+        <h3>Algorithm</h3>
+        <ol>
+          <li>Calculate k₁ at the current point.</li>
+          <li>Move two-thirds of a step using k₁.</li>
+          <li>Calculate k₂ at this estimated point.</li>
+          <li>Use the weighted average k₁/4 + 3k₂/4.</li>
+        </ol>
+        <div class="pro-con-grid">
+          <div><h4>Best use</h4><p>Good when you want a second-order method with a smaller error constant than some other RK2 options.</p></div>
+          <div><h4>Main feature</h4><p>The second slope is more important because it is evaluated deeper inside the interval.</p></div>
+        </div>
+      </section>
+
+      <section class="card content-card theory-card" id="rk4-theory">
+        <h2>8. Classical Fourth-Order Runge-Kutta Method</h2>
+        <p>The Classical RK4 Method is one of the most popular numerical methods for solving first-order ODEs. It uses four slope evaluations in each step. These slopes are combined in a weighted average where the two middle slopes receive double weight.</p>
+        <div class="formula-row">
+          <div class="math-box"><strong>k₁:</strong> k₁ = f(xₙ, yₙ)</div>
+          <div class="math-box"><strong>k₂:</strong> k₂ = f(xₙ + h/2, yₙ + hk₁/2)</div>
+          <div class="math-box"><strong>k₃:</strong> k₃ = f(xₙ + h/2, yₙ + hk₂/2)</div>
+          <div class="math-box"><strong>k₄:</strong> k₄ = f(xₙ + h, yₙ + hk₃)</div>
+          <div class="math-box"><strong>Final update:</strong> yₙ₊₁ = yₙ + h(k₁ + 2k₂ + 2k₃ + k₄)/6</div>
+        </div>
+        <h3>Meaning of the four slopes</h3>
+        <ul>
+          <li><strong>k₁</strong> is the slope at the beginning.</li>
+          <li><strong>k₂</strong> is a slope near the midpoint using k₁.</li>
+          <li><strong>k₃</strong> is another midpoint slope using k₂.</li>
+          <li><strong>k₄</strong> is the slope at the endpoint using k₃.</li>
+        </ul>
+        <p>The weighted average gives a very good estimate of the average slope across the interval. This is why RK4 usually gives much better accuracy than Euler or RK2 for the same step size.</p>
+        <div class="math-box"><strong>Error order:</strong> Local error O(h⁵), global error O(h⁴)</div>
+        <div class="pro-con-grid">
+          <div><h4>Advantages</h4><ul><li>High accuracy.</li><li>Reliable for many engineering and science problems.</li><li>Good balance between accuracy and complexity.</li></ul></div>
+          <div><h4>Limitations</h4><ul><li>Four function evaluations per step.</li><li>More calculation work than Euler and RK2.</li><li>Not adaptive unless step-size control is added.</li></ul></div>
+        </div>
+      </section>
+
+      <section class="card content-card theory-card" id="comparison-theory">
+        <h2>9. Method Comparison and Selection Guide</h2>
+        <p>The methods mainly differ in derivative/slope evaluations, accuracy order, and computational cost. A higher-order method usually gives smaller error for the same h, but it may need more derivative evaluations per step.</p>
+        <div class="table-wrap">
+          <table class="compact-table">
+            <thead>
+              <tr><th>Method</th><th>Slope evaluations per step</th><th>Order</th><th>Global error</th><th>Best for</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Euler</td><td>1</td><td>1st</td><td>O(h)</td><td>Basic understanding and quick rough estimates</td></tr>
+              <tr><td>Taylor Series</td><td>Derivative terms</td><td>3rd</td><td>O(h³)</td><td>When higher derivatives or exact derivative information is available</td></tr>
+              <tr><td>RK2 Heun</td><td>2</td><td>2nd</td><td>O(h²)</td><td>Corrected average of start and end slopes</td></tr>
+              <tr><td>RK2 Midpoint</td><td>2</td><td>2nd</td><td>O(h²)</td><td>Problems where midpoint slope is representative</td></tr>
+              <tr><td>RK2 Ralston</td><td>2</td><td>2nd</td><td>O(h²)</td><td>Lower error constant among RK2 variants</td></tr>
+              <tr><td>RK4</td><td>4</td><td>4th</td><td>O(h⁴)</td><td>High-accuracy practical numerical computation</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="theory-grid">
+          <div>
+            <h3>Choosing step size h</h3>
+            <p>A smaller step size reduces error but increases the number of steps. A larger step size is faster but may miss the shape of the exact solution curve. In learning and presentation projects, h should create enough graph points to clearly show the numerical behavior.</p>
+          </div>
+          <div>
+            <h3>Exact curve, method curve, and error curve</h3>
+            <p>The exact curve shows the true solution. The method curve shows the calculated approximation. The error curve shows how far the numerical result is from the exact solution at each step.</p>
+          </div>
+        </div>
+        <div class="theory-callout"><strong>Simple rule:</strong> Use Euler for learning, Taylor when derivative expansion is available, RK2 for better accuracy with low cost, and RK4 when accuracy is more important than the number of calculations.</div>
+      </section>
+    </article>
+  </section>
+</main>
+
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div><h3>▣ Numerical RK</h3><p>A premium educational platform for visualizing and solving Euler, Taylor, RK2 and RK4 ODE methods step-by-step.</p></div>
+      <div><h3>Methods</h3><a href="euler.html">Euler Method</a><a href="taylor.html">Taylor Series</a><a href="rk2-heun.html">RK2 Heun</a><a href="rk2-midpoint.html">RK2 Midpoint</a><a href="rk2-ralston.html">RK2 Ralston</a><a href="rk4.html">RK4 Method</a></div>
+      <div><h3>Quick Links</h3><a href="index.html">Home</a><a href="learn.html">Theory Guide</a><a href="python.html">Python Implementation</a><a href="contact.html">Contact Support</a></div>
+      <div><h3>Contact Info</h3><p>✉ azadcse14716@gmail.com</p><p>⌖ CSE Department, University of Barishal</p><div class="social-links"><a href="#" aria-label="Facebook">f</a><a href="#" aria-label="Instagram">◎</a><a href="#" aria-label="LinkedIn">in</a><a href="#" aria-label="Twitter">𝕏</a></div></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Numerical RK. All rights reserved.</span><span class="footer-dynamic">Theory guide • formulas • comparison</span><span class="footer-founder">Founded by <strong>MD. Azad</strong> — CSE Student, University of Barishal</span></div>
+  </div>
+</footer>
+<a href="#top" class="to-top">↑</a>
+
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script src="assets/js/methods.js"></script>
+<script src="assets/js/spa.js"></script>
+</body>
+</html>
