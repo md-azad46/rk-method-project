@@ -1,68 +1,98 @@
-# Numerical Runge Kutta Learning Platform
+# Numerical RK Platform
 
-Final smart website version for Euler, RK2 and RK4 numerical ODE methods.
+A responsive and interactive web-based learning platform for understanding and visualizing numerical methods used to solve ordinary differential equations (ODEs). This project includes Euler Method, Taylor Method, RK2 variants, and RK4 Method with step-by-step examples, graphical visualization, accuracy comparison, advantages, limitations, and real-life use cases.
 
-## Included methods
+## 🚀 Project Overview
+
+Numerical RK Platform is designed to help students learn numerical methods in a simple and practical way. Instead of only showing formulas, this platform provides interactive examples, complete solutions, graphs, and comparisons so that users can understand how each method works.
+
+## ✨ Features
+
+- Interactive numerical method calculator
+- Step-by-step solution explanation
+- Built-in examples for every method
+- Graphical visualization of results
+- Accuracy comparison with exact solution where available
+- Method-wise advantages and limitations
+- Real-world use cases of Runge-Kutta methods
+- Light and dark mode support
+- Responsive design for desktop and mobile devices
+
+## 📌 Methods Included
 
 - Euler Method
+- Taylor Series Method
 - RK2 Heun Method
 - RK2 Midpoint Method
 - RK2 Ralston Method
-- Classical RK4 Method
+- RK4 Method
 
-## Latest fixes
+## 📊 RK4 Use Cases
 
-- Theme button uses one fixed icon only: 🌙. No White mode or Dark mode text.
-- Examples are placed first on every method page.
-- Clicking an example loads the values; press Calculate to display the full solution.
-- Opening a method page does not auto-solve until the user clicks an example or Calculate.
-- Theory page redesigned as a smart book-style website page with full sections for every method.
-- Exact solution curve, method curve and error curve remain dynamic and clickable.
+The RK4 method page includes real-life applications such as:
 
-## Run locally
+- Aerospace trajectory simulation
+- Physics motion models
+- Biological growth models
+- Financial forecasting
+- Chemical reaction modeling
+- Climate and weather-related simulations
 
-1. Unzip the project.
-2. Open `index.html` in a browser.
-3. Use the navbar to open Euler, RK2 variants or RK4.
-4. Click any example to load values, then press Calculate to solve.
+## 🛠️ Technologies Used
 
-Plotly CDN is used for graphs, so keep internet enabled for full graph rendering.
+- HTML5
+- CSS3
+- JavaScript
+- Chart.js
+- MathJax
 
+## 📁 Project Structure
 
-Latest update:
-- Added Taylor Series Method as a separate navbar method page.
-- Added comparison graphs: current method vs older Euler method.
-- Added improvement percentage cards showing how much better the current method is than Euler by final error and max error.
-- Added Facebook, Instagram, LinkedIn and Twitter/X social links to footer and contact page.
+```text
+numerical-rk-platform/
+├── index.html
+├── euler.html
+├── taylor.html
+├── rk2-heun.html
+├── rk2-midpoint.html
+├── rk2-ralston.html
+├── rk4.html
+├── learn.html
+├── python.html
+├── about.html
+├── contact.html
+└── assets/
+    ├── css/
+    └── js/
+````
 
+## ▶️ How to Run Locally
 
-## Latest clean navbar update
+1. Download or clone the project.
+2. Open the project folder.
+3. Open `index.html` in any modern browser.
+4. No backend setup is required.
 
-- Theory is no longer displayed as a main navbar item.
-- Theory is still available as a separate page: `learn.html`.
-- The Home page `Learn Theory` button opens that separate theory page.
-- Theme toggle now uses only one icon symbol: 🌙. Clicking the icon changes the theme.
-- Duplicate/light+dark symbol display issue has been fixed globally.
+## 🌐 Live Hosting
 
-## Contact Form Setup
+This project can be hosted easily using:
 
-The contact form now uses a FormSubmit AJAX endpoint in `contact.html`. On the first real submission, FormSubmit may send an activation/confirmation email to azadcse14716@gmail.com. After confirming it, future messages will be delivered to that inbox.
+* Netlify
+* Vercel
+* GitHub Pages
 
-The theme toggle uses a single fixed moon icon and an early `<head>` theme loader script to prevent the two-icon / mode-flicker issue.
+For Netlify, simply drag and drop the extracted project folder into Netlify Deploy.
 
+## 🎯 Purpose of the Project
 
-## Latest update
-- Added a full smart About page with Educational Mission, Technical Stack, Academic Context, learning workflow, and method map.
-- About page now explains Euler, Taylor Series, RK2 variants, and RK4 for new users.
+The main purpose of this project is to make numerical methods easier to understand through visualization and interactive learning. It is especially useful for students studying numerical analysis, computational mathematics, and engineering mathematics.
 
+## 👨‍💻 Developed By
 
-## Python Implementation Page
+**MD. Azad**
+Student of Computer Science and Engineering
+University of Barishal
 
-Open `python.html` from the homepage button named **Python Implementation**. It includes runnable Python implementations for Euler, Taylor Series, RK2 Heun, RK2 Midpoint, RK2 Ralston, and RK4. The browser runner uses Pyodide CDN, so internet is required for running Python code inside the page.
+## 📜 License
 
-
-## Python Implementation Page Fix
-
-The `python.html` page now runs every method through Pyodide and generates Plotly graphs after clicking **Run Code**. It supports Euler, Taylor Series, RK2 Heun, RK2 Midpoint, RK2 Ralston, RK4, and Compare All Methods. Internet is required for Pyodide and Plotly CDN.
-
-- Founder credit added to the footer: MD. Azad — CSE Student, University of Barishal.
+This project is created for educational purposes.
